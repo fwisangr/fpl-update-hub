@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPL 26/27 - TeteUler Hub • GW16</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    body {
+      background-color: #0B0E14;
+      color: #E2E8F0;
+      overflow-x: hidden;
+    }
+    .pitch-bg {
+      background:
+        linear-gradient(180deg, rgba(16,185,129,0.22) 0%, rgba(5,150,105,0.18) 25%, rgba(4,120,87,0.24) 50%, rgba(5,150,105,0.18) 75%, rgba(16,185,129,0.22) 100%),
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 56px, transparent 56px, transparent 112px),
+        #0A2E22;
+      border: 1px solid rgba(0, 255, 135, 0.28);
+      position: relative;
+    }
+    .fdr-1, .fdr-2 { background: rgba(16,185,129,0.22); color: #6EE7B7; border-color: rgba(16,185,129,0.45); }
+    .fdr-3 { background: rgba(245,158,11,0.20); color: #FCD34D; border-color: rgba(245,158,11,0.45); }
+    .fdr-4, .fdr-5 { background: rgba(233,0,82,0.24); color: #FDA4AF; border-color: rgba(233,0,82,0.50); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0E14; }
+    ::-webkit-scrollbar-thumb { background: #27324A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00FF87; }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- TOP NAVIGATION / HEADER -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#0B0E14]/90 border-b border-[#1E2638]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00FF87] to-[#04F5FF] text-slate-950 font-black flex items-center justify-center text-sm shadow-lg shadow-[#00FF87]/20">
+          FPL
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight text-white flex flex-wrap items-center gap-2">
+            <span>FPL 26/27 - TeteUler Hub</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00FF87]/15 text-[#00FF87] border border-[#00FF87]/30">
+              ID #4249686 • GW16
+            </span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400">
+            Bank: <strong class="text-[#00FF87]" id="hdr-bank">£2.6m</strong> •
+            Squad: <strong class="text-white" id="hdr-value">£96.7m</strong> •
+            Clubs: <span id="hdr-quota-summary" class="text-slate-300"></span>
+          </p>
+        </div>
+      </div>
+
+      <!-- CONTROLS: HORIZON TOGGLE & SYNC -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex p-1 rounded-xl bg-[#131823] border border-[#1E2638]">
+          <button id="btn-horizon-gw11" onclick="setHorizon('gw11')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-[#00FF87] text-slate-950">
+            GW16 Only
+          </button>
+          <button id="btn-horizon-5gw" onclick="setHorizon('5gw')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-white">
+            Next 5 GW (Avg/GW)
+          </button>
+        </div>
+        <button onclick="openCompareModal('isak', 'mateta')" class="px-3 py-2 rounded-xl bg-[#04F5FF]/15 hover:bg-[#04F5FF]/25 border border-[#04F5FF]/40 text-[#04F5FF] text-xs font-extrabold transition">
+          ⇄ Compare 2
+        </button>
+        <button onclick="resetToDefaultSquad()" class="px-3 py-2 rounded-xl bg-[#131823] hover:bg-slate-800 border border-[#1E2638] text-slate-300 text-xs font-bold transition">
+          ↺ Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
+
+    <!-- KPI SUMMARY CARDS -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="p-4 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-lg">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Starting XI xPts</div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="kpi-xi-xpts" class="text-2xl sm:text-3xl font-black text-[#00FF87]">0.0</span>
+          <span id="kpi-horizon-tag" class="text-[11px] font-bold text-slate-400">GW16</span>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-1">Includes doubled Captain EV</div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-lg">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Captain (C) EV</div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="kpi-cap-ev" class="text-2xl sm:text-3xl font-black text-[#FFB800]">0.0</span>
+          <span id="kpi-cap-name" class="text-xs font-bold text-white truncate">Haaland</span>
+        </div>
+        <div id="kpi-cap-fixture" class="text-[11px] text-slate-400 mt-1">vs HUL (H) • FDR 2</div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-lg">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Triple Captain (TC)</div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="kpi-tc-ev" class="text-2xl sm:text-3xl font-black text-[#04F5FF]">0.0</span>
+          <span class="px-1.5 py-0.5 rounded bg-[#00FF87]/15 text-[#00FF87] text-[10px] font-extrabold">AVAILABLE</span>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-1">Watch DGW vs Single GW HUL (H)</div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-lg">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Alerts &amp; Watchlist</div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span class="text-2xl sm:text-3xl font-black text-yellow-400">🟨 4</span>
+          <span class="text-xs font-bold text-white">De Cuyper</span>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-1">1 booking away from 1-match ban</div>
+      </div>
+    </section>
+
+    <!-- UPGRADE 1: VISUAL 5-GW FIXTURE DIFFICULTY TICKER -->
+    <section class="p-4 sm:p-5 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-xl space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <span>5-GW Fixture Difficulty Ticker</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00FF87]/15 text-[#00FF87] border border-[#00FF87]/30">GW16–GW20</span>
+          </h2>
+          <p class="text-xs text-slate-400">Easiest upcoming runs ranked by average FDR. Spot transfer swings at a glance.</p>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <button onclick="sortFixtureTicker('avgFdr')" id="btn-ticker-fdr" class="px-2.5 py-1 rounded-lg bg-[#00FF87] text-slate-950 font-extrabold transition">Sort: Easiest FDR</button>
+          <button onclick="sortFixtureTicker('home')" id="btn-ticker-home" class="px-2.5 py-1 rounded-lg bg-[#0B0E14] text-slate-300 border border-[#1E2638] font-bold hover:text-white transition">Most Home</button>
+        </div>
+      </div>
+      <div id="fixture-ticker-strip" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5"></div>
+    </section>
+
+    <!-- UPGRADE 2: LIVE CAPTAINCY & TRIPLE CAPTAIN COMPARISON MATRIX -->
+    <section class="p-4 sm:p-5 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-xl space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <span>Live Captaincy &amp; Triple Captain Matrix</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFB800]/15 text-[#FFB800] border border-[#FFB800]/30">Top 3 Armband Picks</span>
+          </h2>
+          <p class="text-xs text-slate-400">Compare Effective Ownership (EO%), expected floor/ceiling, and Single-GW vs. DGW Triple Captain readiness.</p>
+        </div>
+        <span id="tc-matrix-verdict" class="px-3 py-1 rounded-xl bg-[#00FF87]/15 border border-[#00FF87]/30 text-[#00FF87] text-xs font-extrabold self-start sm:self-auto">
+          GW16 TC Readiness: PLAY (Haaland vs HUL H)
+        </span>
+      </div>
+      <div id="captaincy-matrix-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- SECTION 1 & 4: INTERACTIVE SQUAD PITCH (LEFT 7 COLS) + TRANSFERS ENGINE (RIGHT 5 COLS) -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+      <!-- INTERACTIVE PITCH (LEFT 7 COLS) -->
+      <div class="xl:col-span-7 space-y-4">
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-xl space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                <span>Interactive Squad Pitch</span>
+                <span id="active-formation-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#04F5FF]/15 text-[#04F5FF] border border-[#04F5FF]/30">3-5-2</span>
+              </h2>
+              <p class="text-xs text-slate-400">Click any player for <strong>Evidence Pop-up</strong> • Use <strong>⇅ Sub</strong> to swap Pitch ↔ Bench • <strong>Green</strong> = nailed, <strong>Yellow</strong> = rotation risk.</p>
+            </div>
+            <div id="formation-buttons" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <div id="sub-hint-banner" class="hidden px-3 py-2 rounded-xl bg-[#04F5FF]/15 border border-[#04F5FF]/40 text-xs text-[#04F5FF] font-bold flex items-center justify-between">
+            <span id="sub-hint-text">Select a player to swap with...</span>
+            <button onclick="cancelSubSelection()" class="underline text-white">Cancel</button>
+          </div>
+
+          <!-- FOOTBALL PITCH -->
+          <div class="pitch-bg rounded-2xl p-3 sm:p-5 space-y-4 sm:space-y-5 overflow-hidden">
+            <div id="pitch-row-gk" class="flex justify-center gap-2 sm:gap-4"></div>
+            <div id="pitch-row-def" class="flex justify-center flex-wrap gap-2 sm:gap-3"></div>
+            <div id="pitch-row-mid" class="flex justify-center flex-wrap gap-2 sm:gap-3"></div>
+            <div id="pitch-row-fwd" class="flex justify-center flex-wrap gap-2 sm:gap-4"></div>
+          </div>
+
+          <!-- BENCH -->
+          <div class="pt-1">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Substitutes Bench (Ordered 1 → 3 + GK)</span>
+              <span class="text-[11px] text-slate-400">All minutes gate verified</span>
+            </div>
+            <div id="bench-row" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 p-3 rounded-xl bg-[#0B0E14] border border-[#1E2638]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSFERS & -4 HIT ENGINE (RIGHT 5 COLS) -->
+      <div class="xl:col-span-5 space-y-4">
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-xl space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">Transfers &amp; -4 Hit Engine</h2>
+              <p class="text-xs text-slate-400">Horizon: <strong id="transfer-horizon-label" class="text-[#00FF87]">GW16</strong></p>
+            </div>
+            <span id="sim-move-count-badge" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#00FF87]/15 text-[#00FF87] border border-[#00FF87]/30">
+              1 Move • 0 Hit
+            </span>
+          </div>
+
+          <!-- FT Tabs (Roll / 1 FT / 2 FT / 3 FT) + Optional -4 Hit Switch -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <div class="sm:col-span-8 grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#0B0E14] border border-[#1E2638]">
+              <button id="tab-ft-0FT" onclick="setTransferTab('0FT')" class="py-2 rounded-lg text-[11px] font-extrabold transition text-slate-400 hover:text-white">
+                Roll
+              </button>
+              <button id="tab-ft-1FT" onclick="setTransferTab('1FT')" class="py-2 rounded-lg text-[11px] font-extrabold transition bg-[#00FF87] text-slate-950">
+                1 FT
+              </button>
+              <button id="tab-ft-2FT" onclick="setTransferTab('2FT')" class="py-2 rounded-lg text-[11px] font-extrabold transition text-slate-400 hover:text-white">
+                2 FT
+              </button>
+              <button id="tab-ft-3FT" onclick="setTransferTab('3FT')" class="py-2 rounded-lg text-[11px] font-extrabold transition text-slate-400 hover:text-white">
+                3 FT
+              </button>
+            </div>
+
+            <!-- Optional -4 Hit Toggle -->
+            <button id="btn-toggle-hit4" onclick="toggleHit4()" class="sm:col-span-4 px-2 py-2 rounded-xl text-[11px] font-extrabold border transition flex items-center justify-center gap-1.5 bg-[#0B0E14] border-[#1E2638] text-slate-300 hover:border-[#E90052]/60">
+              <span id="hit4-checkbox-dot" class="w-3.5 h-3.5 rounded border border-slate-500 flex items-center justify-center text-[10px]"></span>
+              <span>-4 Hit</span>
+            </button>
+          </div>
+
+          <!-- Roll-a-Transfer Opportunity Banner -->
+          <div id="roll-transfer-banner" class="hidden p-3.5 rounded-xl bg-[#04F5FF]/10 border border-[#04F5FF]/40 text-xs space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-[#04F5FF]">Rolling Free Transfer (0 Moves in GW16)</span>
+              <span class="px-2 py-0.5 rounded bg-[#04F5FF]/20 text-[#04F5FF] font-black text-[10px]">2 FT IN GW17</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed">
+              Your base XI already projects strongly in GW16 (<strong class="text-white">Haaland vs HUL H, De Cuyper/Verbruggen vs IPS H, Silva/Tavernier vs COV H</strong>). Rolling saves <strong class="text-[#00FF87]">1 FT</strong> so you can attack GW17 swings without a -4 hit.
+            </p>
+          </div>
+
+          <!-- Active Transfer Simulator Summary -->
+          <div class="p-3.5 rounded-xl bg-[#0B0E14] border border-[#1E2638] space-y-3">
+            <div class="text-xs font-bold text-slate-200" id="active-transfer-summary">Select a transfer below</div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2 rounded-lg bg-[#131823] border border-[#1E2638]">
+                <div class="text-[10px] text-slate-400">Raw xPts Gain</div>
+                <div id="sim-raw-gain" class="text-base font-black text-[#00FF87] mt-0.5">+0.0</div>
+              </div>
+              <div class="p-2 rounded-lg bg-[#131823] border border-[#1E2638]">
+                <div class="text-[10px] text-slate-400">Points Hit</div>
+                <div id="sim-hit-cost" class="text-base font-black text-slate-200 mt-0.5">0 pts</div>
+              </div>
+              <div class="p-2 rounded-lg bg-[#131823] border border-[#1E2638]">
+                <div class="text-[10px] text-slate-400">Net EV Gain</div>
+                <div id="sim-net-gain" class="text-base font-black text-[#04F5FF] mt-0.5">+0.0</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-[#1E2638]">
+              <span id="sim-bank-after">Post-Move Bank: £2.6m</span>
+              <span id="sim-payback-label">EV Check: Ready</span>
+            </div>
+          </div>
+
+          <!-- Priority Transfers List -->
+          <div class="space-y-2">
+            <h3 id="priority-list-heading" class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Top Priority Moves</h3>
+            <div id="priority-transfers-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- GW POINTS HISTORY CHART -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-extrabold text-white">TeteUler Points Per GW (GW1–GW15)</h2>
+            <span class="text-[11px] font-bold text-[#00FF87]">Avg: 61.2 / GW</span>
+          </div>
+          <div class="h-44">
+            <canvas id="gwHistoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: XPTS MATRIX TABLE -->
+    <section class="p-4 sm:p-5 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-xl space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">Squad xPts Matrix &amp; Minutes Confidence</h2>
+          <p class="text-xs text-slate-400">Goalkeepers use dedicated CS% + Saves xPts model. Outfield uses xGI/90 + CS + BPS + DEFCON.</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[#1E2638] text-[10px] uppercase tracking-wider text-slate-400">
+              <th class="py-2.5 pr-3">Player</th>
+              <th class="py-2.5 px-2">Pos</th>
+              <th class="py-2.5 px-2">Price</th>
+              <th class="py-2.5 px-2">Minutes</th>
+              <th class="py-2.5 px-2 text-right">xPts</th>
+              <th class="py-2.5 px-2 text-right">Form</th>
+              <th class="py-2.5 px-2 text-right">Key Metric</th>
+              <th class="py-2.5 pl-2">Next 5 Fixtures</th>
+            </tr>
+          </thead>
+          <tbody id="xpts-table-body" class="divide-y divide-[#1E2638]/60"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HIDDEN GEMS RADAR (5-ROW DETAILED LIST) -->
+    <section class="p-4 sm:p-5 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-xl space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <span>Hidden Gems Radar</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00FF87]/15 text-[#00FF87] border border-[#00FF87]/30">&lt; 8% Ownership</span>
+          </h2>
+          <p class="text-xs text-slate-400">All gems pass the Minutes Gate. Click <strong>Compare</strong> to evaluate side-by-side or <strong>+ Swap In</strong> to update your squad.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex p-1 rounded-xl bg-[#0B0E14] border border-[#1E2638] text-[11px]">
+            <button onclick="setGemPosFilter('TOP')" id="gem-tab-TOP" class="px-2.5 py-1.5 rounded-lg font-extrabold bg-[#00FF87] text-slate-950">Top (5)</button>
+            <button onclick="setGemPosFilter('GK')" id="gem-tab-GK" class="px-2.5 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white">GK (5)</button>
+            <button onclick="setGemPosFilter('DEF')" id="gem-tab-DEF" class="px-2.5 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white">DEF (5)</button>
+            <button onclick="setGemPosFilter('MID')" id="gem-tab-MID" class="px-2.5 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white">MID (5)</button>
+            <button onclick="setGemPosFilter('FWD')" id="gem-tab-FWD" class="px-2.5 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white">FWD (5)</button>
+          </div>
+          <select id="gem-max-price" onchange="renderGemsRadar()" class="px-2.5 py-1.5 rounded-xl bg-[#0B0E14] border border-[#1E2638] text-xs font-bold text-white focus:outline-none focus:border-[#00FF87]">
+            <option value="99">Any Price</option>
+            <option value="5.5">≤ £5.5m</option>
+            <option value="6.5">≤ £6.5m</option>
+            <option value="7.5">≤ £7.5m</option>
+            <option value="8.5">≤ £8.5m</option>
+          </select>
+        </div>
+      </div>
+      <div id="gems-list-container" class="space-y-2.5"></div>
+    </section>
+
+    <!-- SECTION 5: DATA SOURCES & CAVEATS -->
+    <footer class="p-4 sm:p-5 rounded-2xl bg-[#131823] border border-[#1E2638] text-xs text-slate-400 space-y-2">
+      <div class="font-extrabold text-white text-sm">Data Sources, Model Formula &amp; Caveats</div>
+      <p>
+        <strong class="text-slate-200">Sources:</strong> Official FPL API (prices, ownership, minutes, form, PPM), Understat &amp; FBref (xG/xA/xGI/90), Premier League club press-conference reports, Opta / StatsBomb DEFCON proxies, and Sofascore match ratings.
+      </p>
+      <p>
+        <strong class="text-slate-200">Models:</strong> Outfield <code class="text-[#00FF87]">xPts = xMins × (Attacking + CS + BPS + DEFCON) × FDR</code>. Goalkeeper <code class="text-[#04F5FF]">xPts = xCS + xSaves/3 + xBPS_GK − xGC</code>. Players flagged red (`0%`) are excluded by the Minutes Gate. Maximum 3 players per Premier League club enforced automatically.
+      </p>
+    </footer>
+  </main>
+
+  <!-- MODAL 1: EVIDENCE POP-UP -->
+  <div id="evidence-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm" onclick="closeEvidenceModal(event)">
+    <div class="w-full max-w-lg rounded-2xl bg-[#131823] border border-[#27324A] shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+      <div id="evidence-modal-body" class="p-4 sm:p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: COMPARE 2 PLAYERS SIDE-BY-SIDE -->
+  <div id="compare-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm" onclick="closeCompareModal(event)">
+    <div class="w-full max-w-2xl rounded-2xl bg-[#131823] border border-[#27324A] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+      <div class="p-4 bg-[#0B0E14] border-b border-[#27324A] flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Compare 2 Players Side-by-Side</h3>
+          <p class="text-xs text-slate-400">Pick any two players to compare xPts, Avg/GW, Form, PPM, xGI/90, DEFCON &amp; 5-GW FDR</p>
+        </div>
+        <button onclick="closeCompareModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Player A</label>
+            <select id="compare-select-a" onchange="renderCompareBody()" class="w-full px-3 py-2 rounded-xl bg-[#0B0E14] border border-[#1E2638] text-xs font-bold text-white focus:outline-none focus:border-[#00FF87]"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Player B</label>
+            <select id="compare-select-b" onchange="renderCompareBody()" class="w-full px-3 py-2 rounded-xl bg-[#0B0E14] border border-[#1E2638] text-xs font-bold text-white focus:outline-none focus:border-[#04F5FF]"></select>
+          </div>
+        </div>
+        <div id="compare-body-grid" class="space-y-2.5 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-[#00FF87] text-slate-950 font-extrabold text-xs shadow-2xl"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CLUB COLORS & VERIFIED 2026/27 PLAYER DATABASE
+    // =========================================================================
+    const CLUB_COLORS = {
+      ARS: { primary: '#EF0107', secondary: '#FFFFFF', text: '#FFFFFF' },
+      AVL: { primary: '#670E36', secondary: '#95BFE5', text: '#FFFFFF' },
+      BHA: { primary: '#0057B8', secondary: '#FFFFFF', text: '#FFFFFF' },
+      BOU: { primary: '#DA291C', secondary: '#000000', text: '#FFFFFF' },
+      BRE: { primary: '#E30613', secondary: '#FFFFFF', text: '#FFFFFF' },
+      CHE: { primary: '#034694', secondary: '#FFFFFF', text: '#FFFFFF' },
+      COV: { primary: '#59CBE8', secondary: '#002D72', text: '#0B0E14' },
+      CRY: { primary: '#1B458F', secondary: '#C4122E', text: '#FFFFFF' },
+      EVE: { primary: '#003399', secondary: '#FFFFFF', text: '#FFFFFF' },
+      FUL: { primary: '#FFFFFF', secondary: '#000000', text: '#0B0E14' },
+      HUL: { primary: '#F5A12D', secondary: '#000000', text: '#0B0E14' },
+      IPS: { primary: '#0044A9', secondary: '#FFFFFF', text: '#FFFFFF' },
+      LEE: { primary: '#FFFFFF', secondary: '#1D428A', text: '#1D428A' },
+      LIV: { primary: '#C8102E', secondary: '#F6EB61', text: '#FFFFFF' },
+      MCI: { primary: '#6CABDD', secondary: '#FFFFFF', text: '#0B0E14' },
+      MUN: { primary: '#DA291C', secondary: '#000000', text: '#FFFFFF' },
+      NEW: { primary: '#1E293B', secondary: '#FFFFFF', text: '#FFFFFF' },
+      NFO: { primary: '#DD0000', secondary: '#FFFFFF', text: '#FFFFFF' },
+      SUN: { primary: '#EB172B', secondary: '#FFFFFF', text: '#FFFFFF' },
+      TOT: { primary: '#F8FAFC', secondary: '#132257', text: '#132257' }
+    };
+
+    const PLAYERS_DB = [
+      // YOUR 15-MAN SQUAD (TETEUler #4249686)
+      { id: 'verbruggen', name: 'Verbruggen', fullName: 'Bart Verbruggen', club: 'BHA', pos: 'GK', num: 1, price: 4.6, tsb: 11.4, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 4.8, fiveGwXpts: 22.4, form: 4.8, ppm: 1.04, xgi90: 3.10, defcon90: 38.0, fixtures: [{opp:'IPS (H)',fdr:2},{opp:'FUL (A)',fdr:3},{opp:'COV (H)',fdr:2},{opp:'SUN (A)',fdr:3},{opp:'CRY (H)',fdr:2}], evidence: 'Dedicated GK model: 38% CS% vs Ipswich (H) + 3.1 expected saves.' },
+      { id: 'kinsky', name: 'Kinský', fullName: 'Antonín Kinský', club: 'TOT', pos: 'GK', num: 31, price: 4.4, tsb: 6.2, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 4.1, fiveGwXpts: 21.0, form: 4.6, ppm: 1.05, xgi90: 3.40, defcon90: 26.0, fixtures: [{opp:'LIV (A)',fdr:4},{opp:'BOU (H)',fdr:3},{opp:'MUN (A)',fdr:3},{opp:'FUL (A)',fdr:3},{opp:'MCI (H)',fdr:4}], evidence: 'Tottenham #1 keeper. Strong save floor against Liverpool (A).' },
+      { id: 'vanhecke', name: 'Van Hecke', fullName: 'Jan Paul van Hecke', club: 'TOT', pos: 'DEF', num: 6, price: 5.3, tsb: 9.1, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 3.8, fiveGwXpts: 22.5, form: 4.9, ppm: 0.92, xgi90: 0.14, defcon90: 10.4, fixtures: [{opp:'LIV (A)',fdr:4},{opp:'BOU (H)',fdr:3},{opp:'MUN (A)',fdr:3},{opp:'FUL (A)',fdr:3},{opp:'MCI (H)',fdr:4}], evidence: 'Nailed CB with high clearance & BPS output. Bench in GW16 at Anfield.' },
+      { id: 'muharemovic', name: 'Muharemović', fullName: 'Tarik Muharemović', club: 'LEE', pos: 'DEF', num: 5, price: 5.1, tsb: 6.5, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 5.2, fiveGwXpts: 25.0, form: 5.4, ppm: 1.06, xgi90: 0.16, defcon90: 11.2, fixtures: [{opp:'FUL (H)',fdr:2},{opp:'AVL (A)',fdr:3},{opp:'EVE (H)',fdr:2},{opp:'MUN (H)',fdr:3},{opp:'SUN (H)',fdr:2}], evidence: 'Leeds starter with 70% DEFCON hit rate and 3 favorable home games in next 5.' },
+      { id: 'decuyper', name: 'De Cuyper', fullName: 'Maxim De Cuyper', club: 'BHA', pos: 'DEF', num: 29, price: 5.3, tsb: 18.2, minutesTier: 'yellow', xMins: 78, status: 'fit', gw11Xpts: 6.1, fiveGwXpts: 26.8, form: 6.0, ppm: 1.13, xgi90: 0.42, defcon90: 8.6, fixtures: [{opp:'IPS (H)',fdr:2},{opp:'FUL (A)',fdr:3},{opp:'COV (H)',fdr:2},{opp:'SUN (A)',fdr:3},{opp:'CRY (H)',fdr:2}], evidence: 'Set-piece threat & Scout Pick vs IPS (H). Warning: 4 yellow cards (1 away from ban).' },
+      { id: 'silva', name: 'Silva', fullName: 'António Silva', club: 'BOU', pos: 'DEF', num: 14, price: 5.1, tsb: 4.8, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 5.8, fiveGwXpts: 27.2, form: 5.6, ppm: 1.10, xgi90: 0.19, defcon90: 11.8, fixtures: [{opp:'COV (H)',fdr:2},{opp:'TOT (A)',fdr:4},{opp:'CRY (A)',fdr:2},{opp:'FUL (H)',fdr:2},{opp:'IPS (H)',fdr:2}], evidence: 'Bournemouth best fixture run (GW16–20 avg FDR 2.4). Aerial & DEFCON monster.' },
+      { id: 'davis', name: 'Davis', fullName: 'Leif Davis', club: 'IPS', pos: 'DEF', num: 3, price: 4.0, tsb: 8.5, minutesTier: 'green', xMins: 86, status: 'fit', gw11Xpts: 3.1, fiveGwXpts: 17.5, form: 3.2, ppm: 0.80, xgi90: 0.25, defcon90: 7.4, fixtures: [{opp:'BHA (A)',fdr:4},{opp:'CHE (H)',fdr:4},{opp:'NFO (A)',fdr:3},{opp:'BOU (A)',fdr:4},{opp:'ARS (H)',fdr:5}], evidence: 'Budget attacking full-back on corners. Keep as 3rd bench enabler.' },
+      { id: 'mbeumo', name: 'Mbeumo', fullName: 'Bryan Mbeumo', club: 'MUN', pos: 'MID', num: 27, price: 7.7, tsb: 21.3, minutesTier: 'green', xMins: 88, status: 'fit', gw11Xpts: 5.9, fiveGwXpts: 29.0, form: 5.8, ppm: 0.75, xgi90: 0.62, defcon90: 5.1, fixtures: [{opp:'CRY (A)',fdr:3},{opp:'NFO (H)',fdr:2},{opp:'TOT (H)',fdr:3},{opp:'LEE (A)',fdr:3},{opp:'AVL (H)',fdr:3}], evidence: 'Nailed 90-min starter for Man Utd with strong counter-attacking xGI.' },
+      { id: 'tavernier', name: 'Tavernier', fullName: 'Marcus Tavernier', club: 'BOU', pos: 'MID', num: 16, price: 6.7, tsb: 7.6, minutesTier: 'green', xMins: 82, status: 'fit', gw11Xpts: 5.7, fiveGwXpts: 26.5, form: 5.5, ppm: 0.82, xgi90: 0.51, defcon90: 7.9, fixtures: [{opp:'COV (H)',fdr:2},{opp:'TOT (A)',fdr:4},{opp:'CRY (A)',fdr:2},{opp:'FUL (H)',fdr:2},{opp:'IPS (H)',fdr:2}], evidence: 'Cleared illness flag. High set-piece volume ahead of COV (H).' },
+      { id: 'wirtz', name: 'Wirtz', fullName: 'Florian Wirtz', club: 'LIV', pos: 'MID', num: 10, price: 7.6, tsb: 34.0, minutesTier: 'green', xMins: 88, status: 'fit', gw11Xpts: 6.8, fiveGwXpts: 34.5, form: 7.4, ppm: 0.97, xgi90: 0.78, defcon90: 6.2, fixtures: [{opp:'TOT (H)',fdr:3},{opp:'HUL (A)',fdr:2},{opp:'BOU (H)',fdr:3},{opp:'FUL (A)',fdr:3},{opp:'BRE (H)',fdr:3}], evidence: 'Liverpool creative hub leading mid-price xGI/90. Top VC/Captain alternative.' },
+      { id: 'barnes', name: 'Barnes', fullName: 'Harvey Barnes', club: 'NEW', pos: 'MID', num: 11, price: 6.2, tsb: 13.5, minutesTier: 'green', xMins: 87, status: 'fit', gw11Xpts: 6.0, fiveGwXpts: 28.0, form: 6.8, ppm: 1.10, xgi90: 0.59, defcon90: 4.9, fixtures: [{opp:'IPS (A)',fdr:2},{opp:'CRY (A)',fdr:3},{opp:'MCI (H)',fdr:4},{opp:'WOL (H)',fdr:2},{opp:'EVE (A)',fdr:3}], evidence: 'On Newcastle penalties with 4G in recent stretch. Great GW16 fixture at IPS (A).' },
+      { id: 'rogers', name: 'Rogers', fullName: 'Morgan Rogers', club: 'CHE', pos: 'MID', num: 17, price: 7.8, tsb: 15.6, minutesTier: 'green', xMins: 81, status: 'fit', gw11Xpts: 5.8, fiveGwXpts: 30.2, form: 5.7, ppm: 0.73, xgi90: 0.56, defcon90: 5.8, fixtures: [{opp:'AVL (H)',fdr:3},{opp:'COV (A)',fdr:2},{opp:'NFO (H)',fdr:2},{opp:'BRE (A)',fdr:3},{opp:'HUL (H)',fdr:2}], evidence: 'Trained fully; faces former club AVL (H) followed by COV (A) and NFO (H).' },
+      { id: 'jackson', name: 'N. Jackson', fullName: 'Nicolas Jackson', club: 'AVL', pos: 'FWD', num: 11, price: 7.1, tsb: 12.1, minutesTier: 'yellow', xMins: 74, status: 'fit', gw11Xpts: 4.5, fiveGwXpts: 23.0, form: 3.1, ppm: 0.44, xgi90: 0.49, defcon90: 2.1, fixtures: [{opp:'CHE (A)',fdr:4},{opp:'LEE (H)',fdr:2},{opp:'BRE (A)',fdr:3},{opp:'FUL (H)',fdr:2},{opp:'MUN (A)',fdr:3}], evidence: 'Cold streak (4 straight blanks) and tough GW16 trip to Chelsea (A). Top sell candidate.' },
+      { id: 'haaland', name: 'Haaland', fullName: 'Erling Haaland', club: 'MCI', pos: 'FWD', num: 9, price: 15.6, tsb: 84.2, minutesTier: 'green', xMins: 89, status: 'fit', gw11Xpts: 9.4, fiveGwXpts: 43.0, form: 8.6, ppm: 0.55, xgi90: 1.05, defcon90: 1.4, fixtures: [{opp:'HUL (H)',fdr:2},{opp:'EVE (A)',fdr:3},{opp:'NEW (A)',fdr:3},{opp:'SUN (H)',fdr:2},{opp:'TOT (A)',fdr:3}], evidence: 'Standout GW16 Captain & Single-GW Triple Captain candidate hosting Hull City (H).' },
+      { id: 'calvertlewin', name: 'Calvert-Lewin', fullName: 'Dominic Calvert-Lewin', club: 'LEE', pos: 'FWD', num: 9, price: 6.1, tsb: 9.4, minutesTier: 'green', xMins: 86, status: 'fit', gw11Xpts: 6.2, fiveGwXpts: 28.5, form: 6.3, ppm: 1.03, xgi90: 0.61, defcon90: 2.8, fixtures: [{opp:'FUL (H)',fdr:2},{opp:'AVL (A)',fdr:3},{opp:'EVE (H)',fdr:2},{opp:'MUN (H)',fdr:3},{opp:'SUN (H)',fdr:2}], evidence: 'Leads budget strikers for big-chance volume. Start in GW16 vs Fulham (H).' },
+
+      // HIDDEN GEMS & TRANSFER TARGETS (20 AUDITED, <8% TSB)
+      // GK (5)
+      { id: 'petrovic', name: 'Petrović', fullName: 'Đorđe Petrović', club: 'BOU', pos: 'GK', num: 1, price: 4.5, tsb: 3.1, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 5.0, fiveGwXpts: 24.5, form: 5.1, ppm: 1.13, xgi90: 3.30, defcon90: 41.0, fixtures: [{opp:'COV (H)',fdr:2},{opp:'TOT (A)',fdr:4},{opp:'CRY (A)',fdr:2},{opp:'FUL (H)',fdr:2},{opp:'IPS (H)',fdr:2}], evidence: 'Best 5-GW fixture run for a goalkeeper (41% CS% vs Coventry H).' },
+      { id: 'trafford', name: 'Trafford', fullName: 'James Trafford', club: 'LEE', pos: 'GK', num: 1, price: 4.5, tsb: 2.4, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 4.6, fiveGwXpts: 22.0, form: 4.4, ppm: 0.98, xgi90: 3.60, defcon90: 34.0, fixtures: [{opp:'FUL (H)',fdr:2},{opp:'AVL (A)',fdr:3},{opp:'EVE (H)',fdr:2},{opp:'MUN (H)',fdr:3},{opp:'SUN (H)',fdr:2}], evidence: 'High save volume plus 4 home matches in the next 5 GWs.' },
+      { id: 'sels', name: 'Sels', fullName: 'Matz Sels', club: 'NFO', pos: 'GK', num: 26, price: 4.7, tsb: 4.2, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 4.7, fiveGwXpts: 22.5, form: 4.8, ppm: 1.02, xgi90: 2.95, defcon90: 36.0, fixtures: [{opp:'EVE (H)',fdr:2},{opp:'MUN (A)',fdr:3},{opp:'CHE (A)',fdr:3},{opp:'IPS (H)',fdr:2},{opp:'BRE (H)',fdr:3}], evidence: 'Nottingham Forest defensive solidity yields steady CS & bonus.' },
+      { id: 'kelleher', name: 'Kelleher', fullName: 'Caoimhín Kelleher', club: 'BRE', pos: 'GK', num: 1, price: 4.6, tsb: 3.8, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 4.4, fiveGwXpts: 21.2, form: 4.5, ppm: 0.98, xgi90: 3.85, defcon90: 29.0, fixtures: [{opp:'ARS (A)',fdr:5},{opp:'WOL (H)',fdr:2},{opp:'AVL (H)',fdr:3},{opp:'CHE (H)',fdr:3},{opp:'NFO (A)',fdr:3}], evidence: 'Top shot-stopper for save points; great post-GW16 entry.' },
+      { id: 'suzuki', name: 'Suzuki', fullName: 'Zion Suzuki', club: 'AVL', pos: 'GK', num: 23, price: 4.5, tsb: 1.9, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 4.2, fiveGwXpts: 20.8, form: 4.3, ppm: 0.96, xgi90: 3.20, defcon90: 28.0, fixtures: [{opp:'CHE (A)',fdr:4},{opp:'LEE (H)',fdr:2},{opp:'BRE (A)',fdr:3},{opp:'FUL (H)',fdr:2},{opp:'MUN (A)',fdr:3}], evidence: 'Nailed Aston Villa starter at £4.5m budget price.' },
+      // DEF (5)
+      { id: 'hill', name: 'J. Hill', fullName: 'James Hill', club: 'BOU', pos: 'DEF', num: 23, price: 4.7, tsb: 3.4, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 5.5, fiveGwXpts: 26.2, form: 5.4, ppm: 1.15, xgi90: 0.17, defcon90: 11.1, fixtures: [{opp:'COV (H)',fdr:2},{opp:'TOT (A)',fdr:4},{opp:'CRY (A)',fdr:2},{opp:'FUL (H)',fdr:2},{opp:'IPS (H)',fdr:2}], evidence: 'Cheap route into Bournemouth backline with elite DEFCON floor.' },
+      { id: 'kayode', name: 'Kayode', fullName: 'Michael Kayode', club: 'BRE', pos: 'DEF', num: 33, price: 4.6, tsb: 2.2, minutesTier: 'green', xMins: 87, status: 'fit', gw11Xpts: 4.6, fiveGwXpts: 22.8, form: 4.9, ppm: 1.07, xgi90: 0.28, defcon90: 8.9, fixtures: [{opp:'ARS (A)',fdr:5},{opp:'WOL (H)',fdr:2},{opp:'AVL (H)',fdr:3},{opp:'CHE (H)',fdr:3},{opp:'NFO (A)',fdr:3}], evidence: 'Dynamic overlapping full-back; high crossing volume.' },
+      { id: 'vandeven', name: 'Van de Ven', fullName: 'Micky van de Ven', club: 'TOT', pos: 'DEF', num: 37, price: 4.9, tsb: 5.7, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 4.3, fiveGwXpts: 22.1, form: 4.6, ppm: 0.94, xgi90: 0.12, defcon90: 9.8, fixtures: [{opp:'LIV (A)',fdr:4},{opp:'BOU (H)',fdr:3},{opp:'MUN (A)',fdr:3},{opp:'FUL (A)',fdr:3},{opp:'MCI (H)',fdr:4}], evidence: 'Recovery pace king; Spurs BPS magnet when keeping clean sheets.' },
+      { id: 'vuskovic', name: 'Vušković', fullName: 'Luka Vušković', club: 'TOT', pos: 'DEF', num: 4, price: 4.5, tsb: 1.6, minutesTier: 'yellow', xMins: 76, status: 'fit', gw11Xpts: 4.1, fiveGwXpts: 20.5, form: 4.2, ppm: 0.93, xgi90: 0.21, defcon90: 9.4, fixtures: [{opp:'LIV (A)',fdr:4},{opp:'BOU (H)',fdr:3},{opp:'MUN (A)',fdr:3},{opp:'FUL (A)',fdr:3},{opp:'MCI (H)',fdr:4}], evidence: 'Major aerial set-piece threat for Tottenham at £4.5m.' },
+      { id: 'mendy', name: 'N. Mendy', fullName: 'Nobel Mendy', club: 'HUL', pos: 'DEF', num: 5, price: 4.1, tsb: 1.1, minutesTier: 'green', xMins: 88, status: 'fit', gw11Xpts: 3.4, fiveGwXpts: 18.0, form: 3.5, ppm: 0.85, xgi90: 0.08, defcon90: 10.6, fixtures: [{opp:'MCI (A)',fdr:5},{opp:'LIV (H)',fdr:4},{opp:'IPS (H)',fdr:2},{opp:'WOL (A)',fdr:2},{opp:'CHE (A)',fdr:4}], evidence: 'Budget bench fodder who racks up clearances for DEFCON points.' },
+      // MID (5)
+      { id: 'kudus', name: 'Kudus', fullName: 'Mohammed Kudus', club: 'TOT', pos: 'MID', num: 20, price: 6.6, tsb: 4.9, minutesTier: 'green', xMins: 85, status: 'fit', gw11Xpts: 6.3, fiveGwXpts: 30.8, form: 6.4, ppm: 0.97, xgi90: 0.64, defcon90: 6.5, fixtures: [{opp:'LIV (A)',fdr:4},{opp:'BOU (H)',fdr:3},{opp:'MUN (A)',fdr:3},{opp:'FUL (A)',fdr:3},{opp:'MCI (H)',fdr:4}], evidence: 'Relentless shot & dribble output; nailed starter in Spurs attack.' },
+      { id: 'mgw', name: 'Gibbs-White', fullName: 'Morgan Gibbs-White', club: 'NFO', pos: 'MID', num: 10, price: 8.0, tsb: 6.8, minutesTier: 'green', xMins: 90, status: 'fit', gw11Xpts: 6.7, fiveGwXpts: 32.0, form: 6.9, ppm: 0.86, xgi90: 0.68, defcon90: 6.9, fixtures: [{opp:'EVE (H)',fdr:2},{opp:'MUN (A)',fdr:3},{opp:'CHE (A)',fdr:3},{opp:'IPS (H)',fdr:2},{opp:'BRE (H)',fdr:3}], evidence: 'On penalties and all set pieces for Forest. Huge GW16 differential vs EVE (H).' },
+      { id: 'rudoni', name: 'Rudoni', fullName: 'Jack Rudoni', club: 'COV', pos: 'MID', num: 8, price: 4.9, tsb: 2.3, minutesTier: 'green', xMins: 89, status: 'fit', gw11Xpts: 5.1, fiveGwXpts: 24.0, form: 5.2, ppm: 1.06, xgi90: 0.44, defcon90: 8.2, fixtures: [{opp:'BOU (A)',fdr:4},{opp:'CHE (H)',fdr:4},{opp:'BHA (A)',fdr:4},{opp:'MUN (H)',fdr:3},{opp:'CRY (A)',fdr:3}], evidence: 'Best sub-£5.0m 5th mid in FPL: on corners, free-kicks & high DEFCON.' },
+      { id: 'mcginn', name: 'McGinn', fullName: 'John McGinn', club: 'AVL', pos: 'MID', num: 7, price: 5.5, tsb: 3.1, minutesTier: 'green', xMins: 87, status: 'fit', gw11Xpts: 4.9, fiveGwXpts: 24.2, form: 4.8, ppm: 0.87, xgi90: 0.39, defcon90: 9.1, fixtures: [{opp:'CHE (A)',fdr:4},{opp:'LEE (H)',fdr:2},{opp:'BRE (A)',fdr:3},{opp:'FUL (H)',fdr:2},{opp:'MUN (A)',fdr:3}], evidence: 'Advanced role & heavy set-piece duties with 9.1 DEFCON/90.' },
+      { id: 'semenyo', name: 'Semenyo', fullName: 'Antoine Semenyo', club: 'MCI', pos: 'MID', num: 42, price: 7.4, tsb: 5.4, minutesTier: 'yellow', xMins: 71, status: 'fit', gw11Xpts: 6.4, fiveGwXpts: 29.5, form: 6.1, ppm: 0.82, xgi90: 0.67, defcon90: 5.0, fixtures: [{opp:'HUL (H)',fdr:2},{opp:'EVE (A)',fdr:3},{opp:'NEW (A)',fdr:3},{opp:'SUN (H)',fdr:2},{opp:'TOT (A)',fdr:3}], evidence: 'Explosive Man City winger hosting Hull City (H) in GW16.' },
+      // FWD (5)
+      { id: 'mateta', name: 'Mateta', fullName: 'Jean-Philippe Mateta', club: 'CRY', pos: 'FWD', num: 14, price: 6.3, tsb: 5.8, minutesTier: 'green', xMins: 88, status: 'fit', gw11Xpts: 6.5, fiveGwXpts: 31.2, form: 6.7, ppm: 1.06, xgi90: 0.69, defcon90: 2.3, fixtures: [{opp:'SUN (A)',fdr:2},{opp:'NEW (H)',fdr:3},{opp:'BOU (H)',fdr:3},{opp:'BHA (A)',fdr:3},{opp:'WOL (H)',fdr:2}], evidence: 'On Palace penalties with top xGI/90 value under £6.5m.' },
+      { id: 'isak', name: 'Isak', fullName: 'Alexander Isak', club: 'LIV', pos: 'FWD', num: 9, price: 9.5, tsb: 7.2, minutesTier: 'green', xMins: 84, status: 'fit', gw11Xpts: 7.4, fiveGwXpts: 36.5, form: 7.5, ppm: 0.79, xgi90: 0.86, defcon90: 1.9, fixtures: [{opp:'TOT (H)',fdr:3},{opp:'HUL (A)',fdr:2},{opp:'BOU (H)',fdr:3},{opp:'FUL (A)',fdr:3},{opp:'BRE (H)',fdr:3}], evidence: 'Liverpool penalty-taker & premier Haaland partner for GW16–GW20.' },
+      { id: 'delap', name: 'Delap', fullName: 'Liam Delap', club: 'NFO', pos: 'FWD', num: 19, price: 5.8, tsb: 3.9, minutesTier: 'green', xMins: 82, status: 'fit', gw11Xpts: 5.6, fiveGwXpts: 25.8, form: 5.7, ppm: 0.98, xgi90: 0.54, defcon90: 3.0, fixtures: [{opp:'EVE (H)',fdr:2},{opp:'MUN (A)',fdr:3},{opp:'CHE (A)',fdr:3},{opp:'IPS (H)',fdr:2},{opp:'BRE (H)',fdr:3}], evidence: 'Physical Forest #9 hosting Everton (H) with £3.7m savings vs Isak.' },
+      { id: 'emegha', name: 'Emegha', fullName: 'Emmanuel Emegha', club: 'CHE', pos: 'FWD', num: 9, price: 6.4, tsb: 2.1, minutesTier: 'yellow', xMins: 72, status: 'fit', gw11Xpts: 5.3, fiveGwXpts: 26.9, form: 5.1, ppm: 0.80, xgi90: 0.58, defcon90: 2.0, fixtures: [{opp:'AVL (H)',fdr:3},{opp:'COV (A)',fdr:2},{opp:'NFO (H)',fdr:2},{opp:'BRE (A)',fdr:3},{opp:'HUL (H)',fdr:2}], evidence: 'High-upside Chelsea striker targeting COV (A), NFO (H), and HUL (H).' },
+      { id: 'mcburnie', name: 'McBurnie', fullName: 'Oli McBurnie', club: 'HUL', pos: 'FWD', num: 9, price: 5.2, tsb: 1.4, minutesTier: 'green', xMins: 84, status: 'fit', gw11Xpts: 3.9, fiveGwXpts: 21.0, form: 4.3, ppm: 0.83, xgi90: 0.41, defcon90: 3.4, fixtures: [{opp:'MCI (A)',fdr:5},{opp:'LIV (H)',fdr:4},{opp:'IPS (H)',fdr:2},{opp:'WOL (A)',fdr:2},{opp:'CHE (A)',fdr:4}], evidence: 'Ultra-budget Hull City striker on pens; useful post-GW17.' }
+    ];
+
+    const DEFAULT_GW_HISTORY = [68, 54, 71, 49, 63, 79, 58, 62, 51, 66, 74, 59, 64, 55, 62];
+
+    const PRIORITY_TRANSFERS_BY_MOVES = {
+      1: [
+        { id: 't1_mateta', label: 'N. Jackson → Mateta (CRY)', outs: ['jackson'], ins: ['mateta'], reason: 'Upgrades cold Jackson (4 blanks) to Palace pen-taker Mateta (+£0.8m banked).' },
+        { id: 't1_isak', label: 'N. Jackson → Isak (LIV)', outs: ['jackson'], ins: ['isak'], reason: 'Uses your £2.6m bank directly to pair Haaland with Liverpool pen-taker Isak.' },
+        { id: 't1_mgw', label: 'Rogers → Gibbs-White (NFO)', outs: ['rogers'], ins: ['mgw'], reason: 'Targets Forest talisman vs EVE (H) before Rogers plays AVL (H).' },
+        { id: 't1_semenyo', label: 'Tavernier → Semenyo (MCI)', outs: ['tavernier'], ins: ['semenyo'], reason: 'Doubles up on Man City attack hosting Hull City (H).' },
+        { id: 't1_delap', label: 'N. Jackson → Delap (NFO)', outs: ['jackson'], ins: ['delap'], reason: 'Frees £1.3m while attacking Everton (H) in GW16.' }
+      ],
+      2: [
+        { id: 't2_isak_mgw', label: 'Jackson + Rogers → Isak + Gibbs-White', outs: ['jackson', 'rogers'], ins: ['isak', 'mgw'], reason: 'Explosive GW16 ceiling attacking Spurs (H) and Everton (H).' },
+        { id: 't2_mateta_kudus', label: 'Jackson + Tavernier → Mateta + Kudus', outs: ['jackson', 'tavernier'], ins: ['mateta', 'kudus'], reason: 'Balanced value upgrade maintaining cash flexibility.' },
+        { id: 't2_isak_hill', label: 'Jackson + Davis → Isak + J. Hill', outs: ['jackson', 'davis'], ins: ['isak', 'hill'], reason: 'Upgrades both your striker and 3rd bench defender simultaneously.' }
+      ],
+      3: [
+        { id: 't3_core', label: 'Jackson + Rogers + Davis → Isak + MGW + J. Hill', outs: ['jackson', 'rogers', 'davis'], ins: ['isak', 'mgw', 'hill'], reason: 'Full GW16 overhaul into top 5-GW fixture targets.' },
+        { id: 't3_value', label: 'Jackson + Tavernier + Van Hecke → Mateta + Kudus + Petrović', outs: ['jackson', 'tavernier', 'vanhecke'], ins: ['mateta', 'kudus', 'petrovic'], reason: 'Spreads funds evenly across every line.' }
+      ],
+      4: [
+        { id: 't4_wc_lite', label: 'Jackson + Rogers + Tavernier + Davis → Isak + MGW + Kudus + J. Hill', outs: ['jackson', 'rogers', 'tavernier', 'davis'], ins: ['isak', 'mgw', 'kudus', 'hill'], reason: 'Mini-wildcard move hitting maximum xPts upside over GW16–GW20.' }
+      ]
+    };
+
+    const FORMATIONS = ['3-4-3', '3-5-2', '4-3-3', '4-4-2', '4-5-1', '5-3-2', '5-4-1'];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const DEFAULT_STATE = {
+      horizon: 'gw11',
+      formation: '3-5-2',
+      startingIds: ['verbruggen', 'muharemovic', 'decuyper', 'silva', 'mbeumo', 'tavernier', 'wirtz', 'barnes', 'rogers', 'haaland', 'calvertlewin'],
+      benchIds: ['kinsky', 'vanhecke', 'jackson', 'davis'],
+      captainId: 'haaland',
+      viceCaptainId: 'wirtz',
+      baseBank: 2.6,
+      transferTab: '1FT',
+      includeHit4: false,
+      selectedTransferId: 't1_mateta',
+      gemPosFilter: 'TOP',
+      gwHistory: DEFAULT_GW_HISTORY,
+      subPendingPlayerId: null,
+      tickerSort: 'avgFdr',
+      comparePlayerA: 'isak',
+      comparePlayerB: 'mateta'
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let gwChartInstance = null;
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+    function getPlayerById(id) {
+      return PLAYERS_DB.find(p => p.id === id) || null;
+    }
+
+    function getOwnedIds() {
+      return [...state.startingIds, ...state.benchIds];
+    }
+
+    function getPlayerXpts(p) {
+      if (!p) return 0;
+      return state.horizon === 'gw11' ? p.gw11Xpts : Number((p.fiveGwXpts / 5).toFixed(1));
+    }
+
+    function getFdrBadgeClass(fdr) {
+      return `fdr-${Math.min(5, Math.max(1, fdr || 3))}`;
+    }
+
+    function getActiveMoveCount() {
+      const base = state.transferTab === '0FT' ? 0 : parseInt(state.transferTab, 10) || 1;
+      return base + (state.includeHit4 ? 1 : 0);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function renderClubJerseySvg(player, cls = 'w-11 h-11') {
+      const c = CLUB_COLORS[player.club] || { primary: '#475569', secondary: '#FFFFFF', text: '#FFFFFF' };
+      return `
+        <svg viewBox="0 0 64 64" class="${cls}" aria-label="${player.club} #${player.num}">
+          <path d="M18 12 L25 9 L39 9 L46 12 L58 22 L50 31 L45 27 L45 55 L19 55 L19 27 L14 31 L6 22 Z"
+                fill="${c.primary}" stroke="${c.secondary}" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M25 9 Q32 16 39 9" fill="none" stroke="${c.secondary}" stroke-width="2.5"/>
+          <text x="32" y="39" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="18" fill="${c.text}">${player.num}</text>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 4. INTERACTIONS (HORIZON, FORMATION, SUBS, CAPTAIN, TRANSFERS)
+    // =========================================================================
+    function setHorizon(h) {
+      state.horizon = h;
+      document.getElementById('btn-horizon-gw11').className = h === 'gw11'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-[#00FF87] text-slate-950'
+        : 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-white';
+      document.getElementById('btn-horizon-5gw').className = h === '5gw'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-[#00FF87] text-slate-950'
+        : 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-white';
+      refreshAll();
+    }
+
+    function setFormation(form) {
+      const [defN, midN, fwdN] = form.split('-').map(Number);
+      const squad = getOwnedIds().map(getPlayerById).filter(Boolean);
+      const gks = squad.filter(p => p.pos === 'GK').sort((a, b) => getPlayerXpts(b) - getPlayerXpts(a));
+      const defs = squad.filter(p => p.pos === 'DEF').sort((a, b) => getPlayerXpts(b) - getPlayerXpts(a));
+      const mids = squad.filter(p => p.pos === 'MID').sort((a, b) => getPlayerXpts(b) - getPlayerXpts(a));
+      const fwds = squad.filter(p => p.pos === 'FWD').sort((a, b) => getPlayerXpts(b) - getPlayerXpts(a));
+
+      if (defs.length < defN || mids.length < midN || fwds.length < fwdN) {
+        showToast(`Not enough players for ${form}`);
+        return;
+      }
+
+      const newStart = [
+        gks[0].id,
+        ...defs.slice(0, defN).map(p => p.id),
+        ...mids.slice(0, midN).map(p => p.id),
+        ...fwds.slice(0, fwdN).map(p => p.id)
+      ];
+      const newBench = [
+        ...gks.slice(1).map(p => p.id),
+        ...defs.slice(defN).map(p => p.id),
+        ...mids.slice(midN).map(p => p.id),
+        ...fwds.slice(fwdN).map(p => p.id)
+      ];
+      state.formation = form;
+      state.startingIds = newStart;
+      state.benchIds = newBench;
+      showToast(`Formation updated to ${form}`);
+      refreshAll();
+    }
+
+    function setCaptain(id, event) {
+      if (event) event.stopPropagation();
+      if (!state.startingIds.includes(id)) {
+        showToast('Captain must be in Starting XI');
+        return;
+      }
+      if (state.viceCaptainId === id) state.viceCaptainId = state.captainId;
+      state.captainId = id;
+      showToast(`Captain set to ${getPlayerById(id).name}`);
+      refreshAll();
+    }
+
+    function startOrCompleteSub(id, event) {
+      if (event) event.stopPropagation();
+      if (!state.subPendingPlayerId) {
+        state.subPendingPlayerId = id;
+        const p = getPlayerById(id);
+        document.getElementById('sub-hint-text').textContent = `Swapping ${p.name} (${p.pos}) — click another player's ⇅ Sub button`;
+        document.getElementById('sub-hint-banner').classList.remove('hidden');
+        renderPitchAndBench();
+        return;
+      }
+      if (state.subPendingPlayerId === id) {
+        cancelSubSelection();
+        return;
+      }
+
+      const aId = state.subPendingPlayerId;
+      const bId = id;
+      const pA = getPlayerById(aId);
+      const pB = getPlayerById(bId);
+      const aInStart = state.startingIds.includes(aId);
+      const bInStart = state.startingIds.includes(bId);
+
+      if (aInStart === bInStart) {
+        showToast('Pick one Pitch player and one Bench player');
+        cancelSubSelection();
+        return;
+      }
+      if ((pA.pos === 'GK' || pB.pos === 'GK') && pA.pos !== pB.pos) {
+        showToast('Goalkeepers can only swap with Goalkeepers');
+        cancelSubSelection();
+        return;
+      }
+
+      const nextStart = aInStart
+        ? state.startingIds.map(x => x === aId ? bId : x)
+        : state.startingIds.map(x => x === bId ? aId : x);
+      const nextBench = aInStart
+        ? state.benchIds.map(x => x === bId ? aId : x)
+        : state.benchIds.map(x => x === aId ? bId : x);
+
+      const startObjs = nextStart.map(getPlayerById);
+      const defC = startObjs.filter(p => p.pos === 'DEF').length;
+      const midC = startObjs.filter(p => p.pos === 'MID').length;
+      const fwdC = startObjs.filter(p => p.pos === 'FWD').length;
+      if (defC < 3 || midC < 2 || fwdC < 1) {
+        showToast('Invalid formation (min 3 DEF, 2 MID, 1 FWD)');
+        cancelSubSelection();
+        return;
+      }
+
+      state.startingIds = nextStart;
+      state.benchIds = nextBench;
+      state.formation = `${defC}-${midC}-${fwdC}`;
+      cancelSubSelection();
+      showToast(`Swapped ${pA.name} ⇅ ${pB.name} (${state.formation})`);
+      refreshAll();
+    }
+
+    function cancelSubSelection() {
+      state.subPendingPlayerId = null;
+      const banner = document.getElementById('sub-hint-banner');
+      if (banner) banner.classList.add('hidden');
+      renderPitchAndBench();
+    }
+
+    function swapGemIntoSquad(gemId) {
+      const gem = getPlayerById(gemId);
+      if (!gem) return;
+      if (getOwnedIds().includes(gemId)) {
+        showToast(`${gem.name} is already in your squad`);
+        return;
+      }
+      const samePosOwned = getOwnedIds().map(getPlayerById).filter(p => p.pos === gem.pos)
+        .sort((a, b) => getPlayerXpts(a) - getPlayerXpts(b));
+      const outPlayer = samePosOwned[0];
+      const costDiff = gem.price - outPlayer.price;
+      if (costDiff > state.baseBank + 0.001) {
+        showToast(`Need £${(costDiff - state.baseBank).toFixed(1)}m more in bank`);
+        return;
+      }
+      const clubCount = getOwnedIds().map(getPlayerById).filter(p => p.club === gem.club && p.id !== outPlayer.id).length;
+      if (clubCount >= 3) {
+        showToast(`Max 3 players from ${gem.club} allowed`);
+        return;
+      }
+      state.baseBank = Number((state.baseBank - costDiff).toFixed(1));
+      if (state.startingIds.includes(outPlayer.id)) {
+        state.startingIds = state.startingIds.map(id => id === outPlayer.id ? gem.id : id);
+      } else {
+        state.benchIds = state.benchIds.map(id => id === outPlayer.id ? gem.id : id);
+      }
+      showToast(`Transferred ${outPlayer.name} → ${gem.name} (£${state.baseBank.toFixed(1)}m bank)`);
+      refreshAll();
+    }
+
+    function resetToDefaultSquad() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      showToast('Reset to TeteUler GW16 default squad');
+      refreshAll();
+    }
+
+    // =========================================================================
+    // 5. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderFormationButtons() {
+      const el = document.getElementById('formation-buttons');
+      if (!el) return;
+      el.innerHTML = FORMATIONS.map(f => `
+        <button onclick="setFormation('${f}')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition ${
+          state.formation === f
+            ? 'bg-[#04F5FF] text-slate-950'
+            : 'bg-[#0B0E14] text-slate-400 border border-[#1E2638] hover:text-white'
+        }">${f}</button>
+      `).join('');
+      const badge = document.getElementById('active-formation-badge');
+      if (badge) badge.textContent = state.formation;
+    }
+
+    function renderPlayerPitchCard(player) {
+      const isCap = state.captainId === player.id;
+      const isVc = state.viceCaptainId === player.id;
+      const isSubSelected = state.subPendingPlayerId === player.id;
+      const xpts = getPlayerXpts(player);
+      const nextFix = player.fixtures[0];
+      const nameBlockCls = player.minutesTier === 'green'
+        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+        : 'bg-amber-400/20 text-amber-200 border-amber-400/40';
+
+      const flagBadge = player.status === 'orange'
+        ? `<span class="absolute -top-1.5 -left-1.5 px-1.5 py-0.5 rounded-full bg-orange-500 text-slate-950 font-black text-[9px] shadow">⚠ 75%</span>`
+        : '';
+      const yellowCardWatchIds = new Set(['decuyper']);
+      const yellowBadge = yellowCardWatchIds.has(player.id)
+        ? `<span title="Yellow Card Watch: 4 bookings (1 away from 1-match ban)" class="absolute -top-1.5 -right-1.5 px-1 py-0.5 rounded-md bg-yellow-400 text-slate-950 font-black text-[9px] shadow border border-slate-950">🟨 4</span>`
+        : '';
+
+      const capBadge = isCap
+        ? `<span class="absolute top-5 -left-1.5 w-5 h-5 rounded-full bg-[#00FF87] text-slate-950 font-black text-[10px] flex items-center justify-center shadow">C</span>
+           <span title="Triple Captain Projected Points" class="absolute top-11 -left-2 px-1.5 py-0.5 rounded-full bg-[#FFB800] text-slate-950 font-black text-[8px] shadow">TC ${(player.gw11Xpts * 3).toFixed(0)}</span>`
+        : isVc
+        ? `<span class="absolute top-5 -left-1.5 w-5 h-5 rounded-full bg-[#04F5FF] text-slate-950 font-black text-[10px] flex items-center justify-center shadow">V</span>`
+        : '';
+
+      return `
+        <div onclick="openEvidenceModal('${player.id}')"
+             class="group relative w-[92px] sm:w-[110px] rounded-xl bg-[#0B0E14]/90 hover:bg-[#131823] border ${
+               isSubSelected ? 'border-[#04F5FF] ring-2 ring-[#04F5FF]' : 'border-white/15 hover:border-[#00FF87]'
+             } p-1.5 text-center cursor-pointer transition-all shadow-lg flex flex-col justify-between">
+          ${flagBadge}
+          ${yellowBadge}
+          ${capBadge}
+          <div class="mx-auto my-0.5">
+            ${renderClubJerseySvg(player, 'w-10 h-10 sm:w-12 sm:h-12')}
+          </div>
+          <div class="mt-0.5 px-1 py-0.5 rounded border text-[10px] font-extrabold truncate ${nameBlockCls}">
+            ${player.name}
+          </div>
+          <div class="flex items-center justify-between text-[9px] font-bold mt-1 px-0.5">
+            <span class="px-1 rounded border ${getFdrBadgeClass(nextFix.fdr)}">${nextFix.opp}</span>
+            <span class="text-[#00FF87]">${isCap ? (xpts * 2).toFixed(1) : xpts.toFixed(1)}</span>
+          </div>
+          <div class="flex items-center justify-center gap-1 mt-1 pt-1 border-t border-white/10">
+            <button onclick="startOrCompleteSub('${player.id}', event)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-[#04F5FF] hover:text-slate-950 text-[9px] font-bold text-slate-200 transition">⇅ Sub</button>
+            ${state.startingIds.includes(player.id) && !isCap ? `<button onclick="setCaptain('${player.id}', event)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-[#00FF87] hover:text-slate-950 text-[9px] font-bold text-slate-200 transition">C</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPitchAndBench() {
+      const startObjs = state.startingIds.map(getPlayerById).filter(Boolean);
+      const benchObjs = state.benchIds.map(getPlayerById).filter(Boolean);
+
+      document.getElementById('pitch-row-gk').innerHTML = startObjs.filter(p => p.pos === 'GK').map(renderPlayerPitchCard).join('');
+      document.getElementById('pitch-row-def').innerHTML = startObjs.filter(p => p.pos === 'DEF').map(renderPlayerPitchCard).join('');
+      document.getElementById('pitch-row-mid').innerHTML = startObjs.filter(p => p.pos === 'MID').map(renderPlayerPitchCard).join('');
+      document.getElementById('pitch-row-fwd').innerHTML = startObjs.filter(p => p.pos === 'FWD').map(renderPlayerPitchCard).join('');
+      document.getElementById('bench-row').innerHTML = benchObjs.map(p => `<div class="flex justify-center">${renderPlayerPitchCard(p)}</div>`).join('');
+    }
+
+    function updateKpiCards() {
+      const startObjs = state.startingIds.map(getPlayerById).filter(Boolean);
+      const totalXi = startObjs.reduce((sum, p) => {
+        const val = getPlayerXpts(p);
+        return sum + (p.id === state.captainId ? val * 2 : val);
+      }, 0);
+      const cap = getPlayerById(state.captainId);
+      const squadVal = getOwnedIds().map(getPlayerById).reduce((s, p) => s + p.price, 0);
+
+      document.getElementById('kpi-xi-xpts').textContent = totalXi.toFixed(1);
+      document.getElementById('kpi-horizon-tag').textContent = state.horizon === 'gw11' ? 'GW16' : 'Avg/GW (5 GW)';
+      if (cap) {
+        document.getElementById('kpi-cap-ev').textContent = (getPlayerXpts(cap) * 2).toFixed(1);
+        document.getElementById('kpi-cap-name').textContent = cap.name;
+        document.getElementById('kpi-cap-fixture').textContent = `vs ${cap.fixtures[0].opp} • FDR ${cap.fixtures[0].fdr}`;
+        document.getElementById('kpi-tc-ev').textContent = (cap.gw11Xpts * 3).toFixed(1);
+      }
+
+      document.getElementById('hdr-bank').textContent = `£${state.baseBank.toFixed(1)}m`;
+      document.getElementById('hdr-value').textContent = `£${squadVal.toFixed(1)}m`;
+
+      const counts = {};
+      getOwnedIds().map(getPlayerById).forEach(p => { counts[p.club] = (counts[p.club] || 0) + 1; });
+      const topClubs = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c, n]) => `${c} ${n}/3`).join(' • ');
+      document.getElementById('hdr-quota-summary').textContent = topClubs;
+    }
+
+    // =========================================================================
+    // 6. TRANSFERS & OPTIONAL -4 HIT ENGINE (WITH ROLL / 0 FT)
+    // =========================================================================
+    function setTransferTab(tab) {
+      state.transferTab = tab;
+      ['0FT', '1FT', '2FT', '3FT'].forEach(t => {
+        const btn = document.getElementById(`tab-ft-${t}`);
+        if (!btn) return;
+        btn.className = t === tab
+          ? 'py-2 rounded-lg text-[11px] font-extrabold transition bg-[#00FF87] text-slate-950'
+          : 'py-2 rounded-lg text-[11px] font-extrabold transition text-slate-400 hover:text-white';
+      });
+      const rollBanner = document.getElementById('roll-transfer-banner');
+      if (rollBanner) {
+        if (tab === '0FT' && !state.includeHit4) rollBanner.classList.remove('hidden');
+        else rollBanner.classList.add('hidden');
+      }
+      const count = getActiveMoveCount();
+      if (count > 0) {
+        const list = PRIORITY_TRANSFERS_BY_MOVES[count] || PRIORITY_TRANSFERS_BY_MOVES[1];
+        if (list && list.length > 0) state.selectedTransferId = list[0].id;
+      }
+      refreshAll();
+    }
+
+    function toggleHit4() {
+      state.includeHit4 = !state.includeHit4;
+      const btn = document.getElementById('btn-toggle-hit4');
+      const dot = document.getElementById('hit4-checkbox-dot');
+      if (state.includeHit4) {
+        btn.className = 'sm:col-span-4 px-2 py-2 rounded-xl text-[11px] font-extrabold border transition flex items-center justify-center gap-1.5 bg-[#E90052]/20 border-[#E90052] text-rose-200';
+        dot.textContent = '✓';
+        dot.className = 'w-3.5 h-3.5 rounded border border-[#E90052] bg-[#E90052] text-white flex items-center justify-center text-[10px]';
+      } else {
+        btn.className = 'sm:col-span-4 px-2 py-2 rounded-xl text-[11px] font-extrabold border transition flex items-center justify-center gap-1.5 bg-[#0B0E14] border-[#1E2638] text-slate-300 hover:border-[#E90052]/60';
+        dot.textContent = '';
+        dot.className = 'w-3.5 h-3.5 rounded border border-slate-500 flex items-center justify-center text-[10px]';
+      }
+      const rollBanner = document.getElementById('roll-transfer-banner');
+      if (rollBanner) {
+        if (state.transferTab === '0FT' && !state.includeHit4) rollBanner.classList.remove('hidden');
+        else rollBanner.classList.add('hidden');
+      }
+      const count = getActiveMoveCount();
+      if (count > 0) {
+        const list = PRIORITY_TRANSFERS_BY_MOVES[count] || PRIORITY_TRANSFERS_BY_MOVES[1];
+        if (list && list.length > 0) state.selectedTransferId = list[0].id;
+      }
+      refreshAll();
+    }
+
+    function selectTransferIdea(id) {
+      state.selectedTransferId = id;
+      renderTransferPanel();
+    }
+
+    function renderTransferPanel() {
+      const horizonLabel = document.getElementById('transfer-horizon-label');
+      const moveBadge = document.getElementById('sim-move-count-badge');
+      const listHeading = document.getElementById('priority-list-heading');
+      const rawGainEl = document.getElementById('sim-raw-gain');
+      const hitCostEl = document.getElementById('sim-hit-cost');
+      const netGainEl = document.getElementById('sim-net-gain');
+      const bankAfterEl = document.getElementById('sim-bank-after');
+      const paybackEl = document.getElementById('sim-payback-label');
+      const summaryEl = document.getElementById('active-transfer-summary');
+      const listEl = document.getElementById('priority-transfers-list');
+
+      if (horizonLabel) horizonLabel.textContent = state.horizon === 'gw11' ? 'GW16' : 'Next 5 GW (Avg/GW)';
+
+      if (state.transferTab === '0FT' && !state.includeHit4) {
+        if (moveBadge) moveBadge.textContent = '0 Transfers • Rolling 1 FT';
+        if (listHeading) listHeading.textContent = 'Roll Free Transfer Plan (Hold for 2 FT Next Week)';
+        if (rawGainEl) rawGainEl.textContent = '+0.0';
+        if (hitCostEl) { hitCostEl.textContent = '0 pts'; hitCostEl.className = 'text-base font-black text-slate-200 mt-0.5'; }
+        if (netGainEl) netGainEl.textContent = '+0.0';
+        if (bankAfterEl) bankAfterEl.textContent = `Post-Move Bank: £${state.baseBank.toFixed(1)}m`;
+        if (paybackEl) paybackEl.textContent = 'EV Perk: 2 Free Transfers in GW17';
+        if (summaryEl) summaryEl.textContent = 'Roll 1 FT → Carry 2 Free Transfers into GW17 (0 Hit)';
+        if (listEl) {
+          listEl.innerHTML = `
+            <div class="p-4 rounded-xl bg-[#0B0E14] border border-[#04F5FF]/30 text-xs text-slate-300 text-center space-y-1.5">
+              <div class="font-extrabold text-[#04F5FF]">Holding Your Transfer This Week</div>
+              <p class="text-[11px] text-slate-400">Toggle <strong>1 FT</strong>, <strong>2 FT</strong>, or <strong>-4 Hit</strong> above to preview active move combinations.</p>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      const moveCount = getActiveMoveCount();
+      const hitCost = state.includeHit4 ? 4 : 0;
+      const list = PRIORITY_TRANSFERS_BY_MOVES[moveCount] || PRIORITY_TRANSFERS_BY_MOVES[1];
+      const active = list.find(t => t.id === state.selectedTransferId) || list[0];
+
+      if (moveBadge) moveBadge.textContent = `${moveCount} Move${moveCount > 1 ? 's' : ''} • ${hitCost ? '-4 Hit' : '0 Hit'}`;
+      if (listHeading) listHeading.textContent = `Priority Recommendations (${moveCount} Move${moveCount > 1 ? 's' : ''})`;
+
+      const outSum = active.outs.reduce((s, id) => s + getPlayerXpts(getPlayerById(id)), 0);
+      const inSum = active.ins.reduce((s, id) => s + getPlayerXpts(getPlayerById(id)), 0);
+      const rawGain = inSum - outSum;
+      const netGain = rawGain - (state.horizon === 'gw11' ? hitCost : hitCost / 5);
+      const priceDiff = active.ins.reduce((s, id) => s + getPlayerById(id).price, 0) - active.outs.reduce((s, id) => s + getPlayerById(id).price, 0);
+      const bankAfter = state.baseBank - priceDiff;
+
+      if (summaryEl) summaryEl.textContent = active.label;
+      if (rawGainEl) rawGainEl.textContent = `${rawGain >= 0 ? '+' : ''}${rawGain.toFixed(1)}`;
+      if (hitCostEl) {
+        hitCostEl.textContent = hitCost ? `-${hitCost} pts` : '0 pts';
+        hitCostEl.className = hitCost ? 'text-base font-black text-rose-400 mt-0.5' : 'text-base font-black text-slate-200 mt-0.5';
+      }
+      if (netGainEl) netGainEl.textContent = `${netGain >= 0 ? '+' : ''}${netGain.toFixed(1)}`;
+      if (bankAfterEl) bankAfterEl.textContent = `Post-Move Bank: £${bankAfter.toFixed(1)}m`;
+      if (paybackEl) paybackEl.textContent = bankAfter < 0 ? '⚠ Over budget' : (netGain > 0 ? '✅ Positive EV' : '⚖ Marginal / Hold');
+
+      if (listEl) {
+        listEl.innerHTML = list.map(t => {
+          const isSel = t.id === active.id;
+          const tGain = t.ins.reduce((s, id) => s + getPlayerXpts(getPlayerById(id)), 0) - t.outs.reduce((s, id) => s + getPlayerXpts(getPlayerById(id)), 0);
+          return `
+            <div onclick="selectTransferIdea('${t.id}')" class="p-3 rounded-xl border cursor-pointer transition ${
+              isSel ? 'bg-[#00FF87]/10 border-[#00FF87]' : 'bg-[#0B0E14] border-[#1E2638] hover:border-slate-600'
+            }">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-extrabold text-white">${t.label}</span>
+                <span class="px-1.5 py-0.5 rounded bg-[#00FF87]/15 text-[#00FF87] font-black text-[10px]">${tGain >= 0 ? '+' : ''}${tGain.toFixed(1)}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">${t.reason}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 7. XPTS TABLE & HIDDEN GEMS RADAR
+    // =========================================================================
+    function renderXptsTable() {
+      const tbody = document.getElementById('xpts-table-body');
+      if (!tbody) return;
+      const squad = getOwnedIds().map(getPlayerById).filter(Boolean).sort((a, b) => getPlayerXpts(b) - getPlayerXpts(a));
+      tbody.innerHTML = squad.map(p => {
+        const xpts = getPlayerXpts(p);
+        const metricLabel = p.pos === 'GK' ? `xSv ${p.xgi90.toFixed(1)} | CS ${p.defcon90.toFixed(0)}%` : `xGI ${p.xgi90.toFixed(2)} | DC ${p.defcon90.toFixed(1)}`;
+        return `
+          <tr onclick="openEvidenceModal('${p.id}')" class="hover:bg-[#0B0E14]/80 cursor-pointer transition">
+            <td class="py-2 pr-3 flex items-center gap-2 font-bold text-white whitespace-nowrap">
+              ${renderClubJerseySvg(p, 'w-7 h-7 shrink-0')}
+              <span>${p.name} <span class="text-slate-400 text-[10px]">(${p.club})</span></span>
+            </td>
+            <td class="py-2 px-2 text-slate-300 font-bold">${p.pos}</td>
+            <td class="py-2 px-2 text-slate-300">£${p.price.toFixed(1)}m</td>
+            <td class="py-2 px-2">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${p.minutesTier === 'green' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-400/20 text-amber-200'}">${p.xMins}m</span>
+            </td>
+            <td class="py-2 px-2 text-right font-black text-[#00FF87]">${xpts.toFixed(1)}</td>
+            <td class="py-2 px-2 text-right text-slate-200">${p.form.toFixed(1)}</td>
+            <td class="py-2 px-2 text-right text-slate-400 text-[11px] whitespace-nowrap">${metricLabel}</td>
+            <td class="py-2 pl-2">
+              <div class="flex gap-1">${p.fixtures.map(f => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-bold whitespace-nowrap ${getFdrBadgeClass(f.fdr)}">${f.opp}</span>`).join('')}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setGemPosFilter(pos) {
+      state.gemPosFilter = pos;
+      ['TOP', 'GK', 'DEF', 'MID', 'FWD'].forEach(p => {
+        const btn = document.getElementById(`gem-tab-${p}`);
+        if (!btn) return;
+        btn.className = p === pos
+          ? 'px-2.5 py-1.5 rounded-lg font-extrabold bg-[#00FF87] text-slate-950'
+          : 'px-2.5 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white';
+      });
+      renderGemsRadar();
+    }
+
+    function renderGemsRadar() {
+      const container = document.getElementById('gems-list-container');
+      if (!container) return;
+      const maxPrice = parseFloat(document.getElementById('gem-max-price').value || '99');
+      const gemPool = PLAYERS_DB.filter(p => p.tsb < 8.0 && p.price <= maxPrice && p.status !== 'red' && !DEFAULT_STATE.startingIds.includes(p.id) && !DEFAULT_STATE.benchIds.includes(p.id));
+      const filtered = state.gemPosFilter === 'TOP'
+        ? gemPool.sort((a, b) => getPlayerXpts(b) - getPlayerXpts(a)).slice(0, 5)
+        : gemPool.filter(p => p.pos === state.gemPosFilter).sort((a, b) => getPlayerXpts(b) - getPlayerXpts(a)).slice(0, 5);
+
+      container.innerHTML = filtered.map((g, idx) => {
+        const alreadyOwned = getOwnedIds().includes(g.id);
+        const xpts = getPlayerXpts(g);
+        return `
+          <div class="p-3.5 rounded-xl bg-[#0B0E14] border border-[#1E2638] hover:border-[#00FF87]/50 transition flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3 min-w-0">
+              <span class="w-6 h-6 rounded-full bg-[#131823] border border-[#1E2638] text-[11px] font-black text-[#00FF87] flex items-center justify-center shrink-0">${idx + 1}</span>
+              ${renderClubJerseySvg(g, 'w-11 h-11 shrink-0')}
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-extrabold text-white text-sm">${g.fullName}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-200">${g.pos} • ${g.club} • £${g.price.toFixed(1)}m</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#04F5FF]/15 text-[#04F5FF]">TSB ${g.tsb.toFixed(1)}%</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">${g.evidence}</p>
+                <div class="flex flex-wrap gap-1">${g.fixtures.map(f => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${getFdrBadgeClass(f.fdr)}">${f.opp}</span>`).join('')}</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-3 shrink-0">
+              <div class="text-right">
+                <div class="text-[10px] text-slate-400 uppercase font-bold">${state.horizon === 'gw11' ? 'GW16 xPts' : 'Avg/GW'}</div>
+                <div class="text-lg font-black text-[#00FF87]">${xpts.toFixed(1)}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openEvidenceModal('${g.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#131823] hover:bg-slate-800 border border-[#1E2638] text-xs font-bold text-slate-200">
+                  Evidence
+                </button>
+                <button onclick="openCompareModal('${g.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#04F5FF]/15 hover:bg-[#04F5FF]/25 border border-[#04F5FF]/30 text-xs font-bold text-[#04F5FF]">
+                  Compare
+                </button>
+                <button ${alreadyOwned ? 'disabled' : `onclick="swapGemIntoSquad('${g.id}')"`}
+                        class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+                          alreadyOwned ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-[#00FF87] hover:bg-emerald-400 text-slate-950'
+                        }">
+                  ${alreadyOwned ? 'In Squad' : '+ Swap In'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. FIXTURE TICKER, CAPTAINCY MATRIX & COMPARE 2 PLAYERS
+    // =========================================================================
+    function sortFixtureTicker(mode) {
+      state.tickerSort = mode;
+      const btnFdr = document.getElementById('btn-ticker-fdr');
+      const btnHome = document.getElementById('btn-ticker-home');
+      if (btnFdr) btnFdr.className = mode === 'avgFdr' ? 'px-2.5 py-1 rounded-lg bg-[#00FF87] text-slate-950 font-extrabold transition' : 'px-2.5 py-1 rounded-lg bg-[#0B0E14] text-slate-300 border border-[#1E2638] font-bold hover:text-white transition';
+      if (btnHome) btnHome.className = mode === 'home' ? 'px-2.5 py-1 rounded-lg bg-[#00FF87] text-slate-950 font-extrabold transition' : 'px-2.5 py-1 rounded-lg bg-[#0B0E14] text-slate-300 border border-[#1E2638] font-bold hover:text-white transition';
+      renderFixtureTicker();
+    }
+
+    function renderFixtureTicker() {
+      const strip = document.getElementById('fixture-ticker-strip');
+      if (!strip) return;
+      const tickerData = [
+        { club: 'BOU', name: 'Bournemouth', fixtures: [{ opp: 'COV (H)', fdr: 2 }, { opp: 'TOT (A)', fdr: 4 }, { opp: 'CRY (A)', fdr: 2 }, { opp: 'FUL (H)', fdr: 2 }, { opp: 'IPS (H)', fdr: 2 }] },
+        { club: 'BHA', name: 'Brighton', fixtures: [{ opp: 'IPS (H)', fdr: 2 }, { opp: 'FUL (A)', fdr: 3 }, { opp: 'COV (H)', fdr: 2 }, { opp: 'SUN (A)', fdr: 3 }, { opp: 'CRY (H)', fdr: 2 }] },
+        { club: 'CHE', name: 'Chelsea', fixtures: [{ opp: 'AVL (H)', fdr: 3 }, { opp: 'COV (A)', fdr: 2 }, { opp: 'NFO (H)', fdr: 2 }, { opp: 'BRE (A)', fdr: 3 }, { opp: 'HUL (H)', fdr: 2 }] },
+        { club: 'LEE', name: 'Leeds Utd', fixtures: [{ opp: 'FUL (H)', fdr: 2 }, { opp: 'AVL (A)', fdr: 3 }, { opp: 'EVE (H)', fdr: 2 }, { opp: 'MUN (H)', fdr: 3 }, { opp: 'SUN (H)', fdr: 2 }] },
+        { club: 'MCI', name: 'Man City', fixtures: [{ opp: 'HUL (H)', fdr: 2 }, { opp: 'EVE (A)', fdr: 3 }, { opp: 'NEW (A)', fdr: 3 }, { opp: 'SUN (H)', fdr: 2 }, { opp: 'TOT (A)', fdr: 3 }] },
+        { club: 'NFO', name: 'Nottm Forest', fixtures: [{ opp: 'EVE (H)', fdr: 2 }, { opp: 'MUN (A)', fdr: 3 }, { opp: 'CHE (A)', fdr: 3 }, { opp: 'IPS (H)', fdr: 2 }, { opp: 'BRE (H)', fdr: 3 }] },
+        { club: 'LIV', name: 'Liverpool', fixtures: [{ opp: 'TOT (H)', fdr: 3 }, { opp: 'HUL (A)', fdr: 2 }, { opp: 'BOU (H)', fdr: 3 }, { opp: 'FUL (A)', fdr: 3 }, { opp: 'BRE (H)', fdr: 3 }] },
+        { club: 'CRY', name: 'Crystal Palace', fixtures: [{ opp: 'SUN (A)', fdr: 2 }, { opp: 'NEW (H)', fdr: 3 }, { opp: 'BOU (H)', fdr: 3 }, { opp: 'BHA (A)', fdr: 3 }, { opp: 'WOL (H)', fdr: 2 }] }
+      ].map(t => ({
+        ...t,
+        avgFdr: Number((t.fixtures.reduce((s, f) => s + f.fdr, 0) / t.fixtures.length).toFixed(2)),
+        homeCount: t.fixtures.filter(f => f.opp.includes('(H)')).length
+      }));
+      tickerData.sort((a, b) => state.tickerSort === 'home' ? b.homeCount - a.homeCount || a.avgFdr - b.avgFdr : a.avgFdr - b.avgFdr);
+
+      strip.innerHTML = tickerData.map(t => `
+        <div class="p-2.5 rounded-xl bg-[#0B0E14] border border-[#1E2638] space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold text-white">${t.club} <span class="text-slate-400 font-medium text-[11px]">${t.name}</span></span>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold text-[10px]">Avg ${t.avgFdr}</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1">
+            ${t.fixtures.map(f => `<span class="py-1 rounded border text-center text-[9px] font-bold ${getFdrBadgeClass(f.fdr)}">${f.opp}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCaptaincyMatrix() {
+      const grid = document.getElementById('captaincy-matrix-grid');
+      if (!grid) return;
+      const top3Ids = ['haaland', 'wirtz', 'decuyper'];
+      const eoMap = { haaland: '164%', wirtz: '48%', decuyper: '62%' };
+      const ceilingMap = { haaland: '21.0', wirtz: '14.5', decuyper: '13.2' };
+      const floorMap = { haaland: '6.2', wirtz: '4.4', decuyper: '3.8' };
+
+      grid.innerHTML = top3Ids.map((id, idx) => {
+        const p = getPlayerById(id);
+        if (!p) return '';
+        const xpts = getPlayerXpts(p);
+        const isCurrentCap = state.captainId === p.id;
+        return `
+          <div class="p-3.5 rounded-xl bg-[#0B0E14] border ${isCurrentCap ? 'border-[#00FF87]' : 'border-[#1E2638]'} space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                ${renderClubJerseySvg(p, 'w-9 h-9 shrink-0')}
+                <div>
+                  <div class="font-extrabold text-white text-sm">${idx + 1}. ${p.name} <span class="text-[11px] text-slate-400">(${p.club})</span></div>
+                  <div class="text-[11px] text-slate-400">Next: <strong class="text-slate-200">${p.fixtures[0].opp}</strong> • EO Risk: <strong class="text-[#FFB800]">${eoMap[id]}</strong></div>
+                </div>
+              </div>
+              <button onclick="setCaptain('${p.id}', event)" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${
+                isCurrentCap ? 'bg-[#00FF87] text-slate-950' : 'bg-slate-800 hover:bg-[#00FF87] hover:text-slate-950 text-slate-200'
+              }">${isCurrentCap ? 'Active (C)' : 'Set (C)'}</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+              <div class="p-1.5 rounded-lg bg-[#131823] border border-[#1E2638]"><div class="text-[9px] text-slate-400">2× Cap EV</div><div class="font-black text-[#00FF87]">${(xpts * 2).toFixed(1)}</div></div>
+              <div class="p-1.5 rounded-lg bg-[#131823] border border-[#1E2638]"><div class="text-[9px] text-slate-400">3× TC EV</div><div class="font-black text-[#FFB800]">${(p.gw11Xpts * 3).toFixed(1)}</div></div>
+              <div class="p-1.5 rounded-lg bg-[#131823] border border-[#1E2638]"><div class="text-[9px] text-slate-400">Floor / Ceil</div><div class="font-bold text-slate-200 text-[10px]">${floorMap[id]} / ${ceilingMap[id]}</div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEvidenceModal(id) {
+      const p = getPlayerById(id);
+      if (!p) return;
+      const body = document.getElementById('evidence-modal-body');
+      body.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            ${renderClubJerseySvg(p, 'w-12 h-12')}
+            <div>
+              <h3 class="text-base font-black text-white">${p.fullName}</h3>
+              <div class="text-xs text-[#00FF87] font-bold">${p.pos} • ${p.club} • £${p.price.toFixed(1)}m • TSB ${p.tsb.toFixed(1)}%</div>
+            </div>
+          </div>
+          <button onclick="closeEvidenceModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="p-2 rounded-xl bg-[#0B0E14] border border-[#1E2638]"><div class="text-[10px] text-slate-400">GW16 xPts</div><div class="font-black text-[#00FF87] text-base">${p.gw11Xpts.toFixed(1)}</div></div>
+          <div class="p-2 rounded-xl bg-[#0B0E14] border border-[#1E2638]"><div class="text-[10px] text-slate-400">5-GW Avg/GW</div><div class="font-black text-[#04F5FF] text-base">${(p.fiveGwXpts / 5).toFixed(1)}</div></div>
+          <div class="p-2 rounded-xl bg-[#0B0E14] border border-[#1E2638]"><div class="text-[10px] text-slate-400">xMins</div><div class="font-black text-white text-base">${p.xMins}m</div></div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#1E2638] text-xs text-slate-300 leading-relaxed">
+          <div class="font-extrabold text-white mb-1">Model Evidence &amp; Scouting Notes</div>
+          ${p.evidence}
+        </div>
+        <div class="flex flex-wrap gap-1.5">${p.fixtures.map(f => `<span class="px-2 py-1 rounded border text-[10px] font-bold ${getFdrBadgeClass(f.fdr)}">${f.opp}</span>`).join('')}</div>
+      `;
+      const modal = document.getElementById('evidence-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEvidenceModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const modal = document.getElementById('evidence-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openCompareModal(playerAId = 'isak', playerBId = null) {
+      const selA = document.getElementById('compare-select-a');
+      const selB = document.getElementById('compare-select-b');
+      if (!selA || !selB) return;
+      const sorted = [...PLAYERS_DB].sort((a, b) => a.fullName.localeCompare(b.fullName));
+      const opts = sorted.map(p => `<option value="${p.id}">${p.fullName} (${p.pos} • ${p.club} • £${p.price.toFixed(1)}m)</option>`).join('');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      selA.value = playerAId || 'isak';
+      selB.value = playerBId || (selA.value === 'mateta' ? 'isak' : 'mateta');
+      renderCompareBody();
+      const modal = document.getElementById('compare-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCompareModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const modal = document.getElementById('compare-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderCompareBody() {
+      const pA = getPlayerById(document.getElementById('compare-select-a').value);
+      const pB = getPlayerById(document.getElementById('compare-select-b').value);
+      const grid = document.getElementById('compare-body-grid');
+      if (!pA || !pB || !grid) return;
+
+      const rows = [
+        { label: 'GW16 xPts', a: pA.gw11Xpts, b: pB.gw11Xpts, fmt: v => v.toFixed(1) },
+        { label: '5-GW Avg/GW', a: pA.fiveGwXpts / 5, b: pB.fiveGwXpts / 5, fmt: v => v.toFixed(1) },
+        { label: 'Price (£m)', a: pA.price, b: pB.price, fmt: v => `£${v.toFixed(1)}m`, lowerBetter: true },
+        { label: 'Form', a: pA.form, b: pB.form, fmt: v => v.toFixed(1) },
+        { label: 'PPM (Pts/£)', a: pA.ppm, b: pB.ppm, fmt: v => v.toFixed(1) },
+        { label: 'xGI/90 (or xSv)', a: pA.xgi90, b: pB.xgi90, fmt: v => v.toFixed(2) },
+        { label: 'DEFCON / CS%', a: pA.defcon90, b: pB.defcon90, fmt: v => v.toFixed(1) }
+      ];
+
+      grid.innerHTML = `
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#00FF87]/40">
+            ${renderClubJerseySvg(pA, 'w-12 h-12 mx-auto')}
+            <div class="font-black text-white mt-1.5">${pA.fullName}</div>
+            <div class="text-[11px] text-[#00FF87] font-bold">${pA.pos} • ${pA.club} • TSB ${pA.tsb.toFixed(1)}%</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#04F5FF]/40">
+            ${renderClubJerseySvg(pB, 'w-12 h-12 mx-auto')}
+            <div class="font-black text-white mt-1.5">${pB.fullName}</div>
+            <div class="text-[11px] text-[#04F5FF] font-bold">${pB.pos} • ${pB.club} • TSB ${pB.tsb.toFixed(1)}%</div>
+          </div>
+        </div>
+        ${rows.map(r => {
+          const aWins = r.lowerBetter ? r.a < r.b : r.a > r.b;
+          const bWins = r.lowerBetter ? r.b < r.a : r.b > r.a;
+          return `
+            <div class="grid grid-cols-3 items-center px-3 py-2 rounded-xl bg-[#0B0E14] border border-[#1E2638]">
+              <div class="font-black text-left ${aWins ? 'text-[#00FF87]' : 'text-slate-300'}">${r.fmt(r.a)}</div>
+              <div class="text-center text-[10px] font-bold uppercase tracking-wider text-slate-400">${r.label}</div>
+              <div class="font-black text-right ${bWins ? 'text-[#04F5FF]' : 'text-slate-300'}">${r.fmt(r.b)}</div>
+            </div>
+          `;
+        }).join('')}
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="flex flex-wrap gap-1">${pA.fixtures.map(f => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${getFdrBadgeClass(f.fdr)}">${f.opp}</span>`).join('')}</div>
+          <div class="flex flex-wrap justify-end gap-1">${pB.fixtures.map(f => `<span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${getFdrBadgeClass(f.fdr)}">${f.opp}</span>`).join('')}</div>
+        </div>
+      `;
+    }
+
+    function renderGwHistoryChart() {
+      const ctx = document.getElementById('gwHistoryChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      if (gwChartInstance) gwChartInstance.destroy();
+      gwChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: state.gwHistory.map((_, i) => `GW${i + 1}`),
+          datasets: [{
+            label: 'Points',
+            data: state.gwHistory,
+            backgroundColor: state.gwHistory.map(v => v >= 65 ? '#00FF87' : '#04F5FF'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+    }
+
+    function refreshAll() {
+      try {
+        renderFormationButtons();
+        renderFixtureTicker();
+        renderCaptaincyMatrix();
+        updateKpiCards();
+        renderPitchAndBench();
+        renderTransferPanel();
+        renderXptsTable();
+        renderGemsRadar();
+        renderGwHistoryChart();
+      } catch (err) {
+        console.error('Dashboard render error:', err);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', refreshAll);
+  </script>
+</body>
+</html>
