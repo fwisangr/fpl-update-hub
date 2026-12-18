@@ -53,6 +53,7 @@
             Bank: <strong class="text-[#00FF87]" id="hdr-bank">£2.6m</strong> •
             Squad: <strong class="text-white" id="hdr-value">£96.7m</strong> •
             Clubs: <span id="hdr-quota-summary" class="text-slate-300"></span>
+            <span id="live-sync-badge" class="ml-1 px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[9px] font-bold">Syncing...</span>
           </p>
         </div>
       </div>
@@ -1286,7 +1287,78 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', refreshAll);
+    // =========================================================================
+    // 9. GITHUB ACTIONS AUTO-SYNC (READS fpl_bootstrap.json & teteuler_entry.json)
+    // =========================================================================
+    async function syncLiveFromGitHub() {
+      const badge = document.getElementById('live-sync-badge');
+      const baseUrl = window.location.hostname.includes('github.io')
+        ? './'
+        : 'https://fwisangr.github.io/fpl-update-hub/';
+
+      try {
+        const [bootRes, entryRes, stampRes] = await Promise.allSettled([
+          fetch(`${baseUrl}fpl_bootstrap.json?t=${Date.now()}`),
+          fetch(`${baseUrl}teteuler_entry.json?t=${Date.now()}`),
+          fetch(`${baseUrl}last_updated.txt?t=${Date.now()}`)
+        ]);
+
+        let updatedCount = 0;
+
+        if (bootRes.status === 'fulfilled' && bootRes.value.ok) {
+          const boot = await bootRes.value.json();
+          if (Array.isArray(boot.elements)) {
+            PLAYERS_DB.forEach(p => {
+              const lastName = p.fullName.split(' ').slice(-1)[0].toLowerCase();
+              const match = boot.elements.find(el =>
+                (el.web_name && el.web_name.toLowerCase() === p.name.toLowerCase()) ||
+                (el.second_name && el.second_name.toLowerCase() === lastName)
+              );
+              if (match) {
+                p.price = Number((match.now_cost / 10).toFixed(1));
+                p.tsb = parseFloat(match.selected_by_percent) || p.tsb;
+                p.form = parseFloat(match.form) || p.form;
+                p.ppm = p.price > 0 ? Number((p.form / p.price).toFixed(2)) : p.ppm;
+                updatedCount++;
+              }
+            });
+          }
+        }
+
+        if (entryRes.status === 'fulfilled' && entryRes.value.ok) {
+          const entry = await entryRes.value.json();
+          if (typeof entry.last_deadline_bank === 'number') {
+            state.baseBank = Number((entry.last_deadline_bank / 10).toFixed(1));
+          }
+        }
+
+        let stampText = '';
+        if (stampRes.status === 'fulfilled' && stampRes.value.ok) {
+          stampText = (await stampRes.value.text()).replace('Last updated (UTC):', '').trim();
+        }
+
+        if (badge) {
+          if (updatedCount > 0) {
+            badge.textContent = `● Live Sync (${updatedCount} updated${stampText ? ' • ' + stampText.slice(0, 16) : ''})`;
+            badge.className = 'ml-1 px-1.5 py-0.5 rounded bg-[#00FF87]/15 text-[#00FF87] border border-[#00FF87]/30 text-[9px] font-bold';
+          } else {
+            badge.textContent = '● Static Snapshot (run GitHub Action to sync)';
+            badge.className = 'ml-1 px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30 text-[9px] font-bold';
+          }
+        }
+        refreshAll();
+      } catch (err) {
+        if (badge) {
+          badge.textContent = '● Offline Snapshot';
+          badge.className = 'ml-1 px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[9px] font-bold';
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshAll();
+      syncLiveFromGitHub();
+    });
   </script>
 </body>
 </html>
