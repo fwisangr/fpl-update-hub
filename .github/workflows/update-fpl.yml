@@ -1,4 +1,22 @@
- - name: Fetch latest FPL API data (Prices, Fixtures, Squad & Picks)
+name: Auto-Update FPL Data
+
+on:
+schedule:
+# Runs daily at 08:00 WIB (01:00 UTC)
+- cron: '0 1 * * *'
+workflow_dispatch: # Lets you click "Run workflow" manually anytime
+
+permissions:
+contents: write
+
+jobs:
+update:
+runs-on: ubuntu-latest
+steps:
+- name: Checkout repository
+uses: actions/checkout@v4
+
+  - name: Fetch latest FPL API data (Prices, Fixtures, Squad & Picks)
     run: |
       set -e
       UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
