@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FPL 26/27 - TeteUler Hub • GW16</title>
+  <title>FPL 26/27 - TeteUler Hub • Live Auto-Sync</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -45,7 +45,7 @@
         <div>
           <h1 class="text-lg sm:text-xl font-black tracking-tight text-white flex flex-wrap items-center gap-2">
             <span>FPL 26/27 - TeteUler Hub</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00FF87]/15 text-[#00FF87] border border-[#00FF87]/30">
+            <span id="hdr-gw-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00FF87]/15 text-[#00FF87] border border-[#00FF87]/30">
               ID #4249686 • GW16
             </span>
           </h1>
@@ -62,7 +62,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex p-1 rounded-xl bg-[#131823] border border-[#1E2638]">
           <button id="btn-horizon-gw11" onclick="setHorizon('gw11')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-[#00FF87] text-slate-950">
-            GW16 Only
+            Next GW
           </button>
           <button id="btn-horizon-5gw" onclick="setHorizon('5gw')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-white">
             Next 5 GW (Avg/GW)
@@ -106,7 +106,7 @@
           <span id="kpi-tc-ev" class="text-2xl sm:text-3xl font-black text-[#04F5FF]">0.0</span>
           <span class="px-1.5 py-0.5 rounded bg-[#00FF87]/15 text-[#00FF87] text-[10px] font-extrabold">AVAILABLE</span>
         </div>
-        <div class="text-[11px] text-slate-400 mt-1">Watch DGW vs Single GW HUL (H)</div>
+        <div class="text-[11px] text-slate-400 mt-1">Watch DGW vs Single GW</div>
       </div>
 
       <div class="p-4 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-lg">
@@ -125,9 +125,9 @@
         <div>
           <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
             <span>5-GW Fixture Difficulty Ticker</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00FF87]/15 text-[#00FF87] border border-[#00FF87]/30">GW16–GW20</span>
+            <span id="ticker-gw-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00FF87]/15 text-[#00FF87] border border-[#00FF87]/30">Next 5 GWs</span>
           </h2>
-          <p class="text-xs text-slate-400">Easiest upcoming runs ranked by average FDR. Spot transfer swings at a glance.</p>
+          <p class="text-xs text-slate-400">Easiest upcoming runs ranked by average FDR. Auto-updates from <code class="text-slate-300">fpl_fixtures.json</code>.</p>
         </div>
         <div class="flex items-center gap-2 text-[11px]">
           <button onclick="sortFixtureTicker('avgFdr')" id="btn-ticker-fdr" class="px-2.5 py-1 rounded-lg bg-[#00FF87] text-slate-950 font-extrabold transition">Sort: Easiest FDR</button>
@@ -148,7 +148,7 @@
           <p class="text-xs text-slate-400">Compare Effective Ownership (EO%), expected floor/ceiling, and Single-GW vs. DGW Triple Captain readiness.</p>
         </div>
         <span id="tc-matrix-verdict" class="px-3 py-1 rounded-xl bg-[#00FF87]/15 border border-[#00FF87]/30 text-[#00FF87] text-xs font-extrabold self-start sm:self-auto">
-          GW16 TC Readiness: PLAY (Haaland vs HUL H)
+          TC Readiness: Check Fixture
         </span>
       </div>
       <div id="captaincy-matrix-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
@@ -201,7 +201,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-base sm:text-lg font-extrabold text-white">Transfers &amp; -4 Hit Engine</h2>
-              <p class="text-xs text-slate-400">Horizon: <strong id="transfer-horizon-label" class="text-[#00FF87]">GW16</strong></p>
+              <p class="text-xs text-slate-400">Horizon: <strong id="transfer-horizon-label" class="text-[#00FF87]">Next GW</strong></p>
             </div>
             <span id="sim-move-count-badge" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#00FF87]/15 text-[#00FF87] border border-[#00FF87]/30">
               1 Move • 0 Hit
@@ -235,11 +235,11 @@
           <!-- Roll-a-Transfer Opportunity Banner -->
           <div id="roll-transfer-banner" class="hidden p-3.5 rounded-xl bg-[#04F5FF]/10 border border-[#04F5FF]/40 text-xs space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="font-extrabold text-[#04F5FF]">Rolling Free Transfer (0 Moves in GW16)</span>
-              <span class="px-2 py-0.5 rounded bg-[#04F5FF]/20 text-[#04F5FF] font-black text-[10px]">2 FT IN GW17</span>
+              <span class="font-extrabold text-[#04F5FF]" id="roll-banner-title">Rolling Free Transfer (0 Moves)</span>
+              <span class="px-2 py-0.5 rounded bg-[#04F5FF]/20 text-[#04F5FF] font-black text-[10px]">+1 FT NEXT GW</span>
             </div>
-            <p class="text-slate-300 leading-relaxed">
-              Your base XI already projects strongly in GW16 (<strong class="text-white">Haaland vs HUL H, De Cuyper/Verbruggen vs IPS H, Silva/Tavernier vs COV H</strong>). Rolling saves <strong class="text-[#00FF87]">1 FT</strong> so you can attack GW17 swings without a -4 hit.
+            <p class="text-slate-300 leading-relaxed" id="roll-banner-text">
+              Holding your free transfer lets you attack upcoming fixture swings with <strong class="text-[#00FF87]">2 FT</strong> next week without taking a -4 hit.
             </p>
           </div>
 
@@ -276,7 +276,7 @@
         <!-- GW POINTS HISTORY CHART -->
         <div class="p-4 sm:p-5 rounded-2xl bg-[#131823] border border-[#1E2638] shadow-xl space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm sm:text-base font-extrabold text-white">TeteUler Points Per GW (GW1–GW15)</h2>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">TeteUler Points Per GW</h2>
             <span class="text-[11px] font-bold text-[#00FF87]">Avg: 61.2 / GW</span>
           </div>
           <div class="h-44">
@@ -345,12 +345,9 @@
 
     <!-- SECTION 5: DATA SOURCES & CAVEATS -->
     <footer class="p-4 sm:p-5 rounded-2xl bg-[#131823] border border-[#1E2638] text-xs text-slate-400 space-y-2">
-      <div class="font-extrabold text-white text-sm">Data Sources, Model Formula &amp; Caveats</div>
+      <div class="font-extrabold text-white text-sm">Data Sources, Live GitHub Sync &amp; Model Caveats</div>
       <p>
-        <strong class="text-slate-200">Sources:</strong> Official FPL API (prices, ownership, minutes, form, PPM), Understat &amp; FBref (xG/xA/xGI/90), Premier League club press-conference reports, Opta / StatsBomb DEFCON proxies, and Sofascore match ratings.
-      </p>
-      <p>
-        <strong class="text-slate-200">Models:</strong> Outfield <code class="text-[#00FF87]">xPts = xMins × (Attacking + CS + BPS + DEFCON) × FDR</code>. Goalkeeper <code class="text-[#04F5FF]">xPts = xCS + xSaves/3 + xBPS_GK − xGC</code>. Players flagged red (`0%`) are excluded by the Minutes Gate. Maximum 3 players per Premier League club enforced automatically.
+        <strong class="text-slate-200">Auto-Synced Files:</strong> <code class="text-[#00FF87]">fpl_bootstrap.json</code> (prices, ownership, form), <code class="text-[#04F5FF]">fpl_fixtures.json</code> (live upcoming opponents &amp; FDR), <code class="text-[#FFB800]">teteuler_entry.json</code> (bank balance), and <code class="text-emerald-300">teteuler_picks.json</code> (exact 15-man squad, bench order &amp; captain).
       </p>
     </footer>
   </main>
@@ -415,7 +412,8 @@
       NEW: { primary: '#1E293B', secondary: '#FFFFFF', text: '#FFFFFF' },
       NFO: { primary: '#DD0000', secondary: '#FFFFFF', text: '#FFFFFF' },
       SUN: { primary: '#EB172B', secondary: '#FFFFFF', text: '#FFFFFF' },
-      TOT: { primary: '#F8FAFC', secondary: '#132257', text: '#132257' }
+      TOT: { primary: '#F8FAFC', secondary: '#132257', text: '#132257' },
+      WOL: { primary: '#FDB913', secondary: '#231F20', text: '#231F20' }
     };
 
     const PLAYERS_DB = [
@@ -463,27 +461,40 @@
       { id: 'mcburnie', name: 'McBurnie', fullName: 'Oli McBurnie', club: 'HUL', pos: 'FWD', num: 9, price: 5.2, tsb: 1.4, minutesTier: 'green', xMins: 84, status: 'fit', gw11Xpts: 3.9, fiveGwXpts: 21.0, form: 4.3, ppm: 0.83, xgi90: 0.41, defcon90: 3.4, fixtures: [{opp:'MCI (A)',fdr:5},{opp:'LIV (H)',fdr:4},{opp:'IPS (H)',fdr:2},{opp:'WOL (A)',fdr:2},{opp:'CHE (A)',fdr:4}], evidence: 'Ultra-budget Hull City striker on pens; useful post-GW17.' }
     ];
 
+    const DEFAULT_TICKER_DATA = [
+      { club: 'BOU', name: 'Bournemouth', fixtures: [{ opp: 'COV (H)', fdr: 2 }, { opp: 'TOT (A)', fdr: 4 }, { opp: 'CRY (A)', fdr: 2 }, { opp: 'FUL (H)', fdr: 2 }, { opp: 'IPS (H)', fdr: 2 }] },
+      { club: 'BHA', name: 'Brighton', fixtures: [{ opp: 'IPS (H)', fdr: 2 }, { opp: 'FUL (A)', fdr: 3 }, { opp: 'COV (H)', fdr: 2 }, { opp: 'SUN (A)', fdr: 3 }, { opp: 'CRY (H)', fdr: 2 }] },
+      { club: 'CHE', name: 'Chelsea', fixtures: [{ opp: 'AVL (H)', fdr: 3 }, { opp: 'COV (A)', fdr: 2 }, { opp: 'NFO (H)', fdr: 2 }, { opp: 'BRE (A)', fdr: 3 }, { opp: 'HUL (H)', fdr: 2 }] },
+      { club: 'LEE', name: 'Leeds Utd', fixtures: [{ opp: 'FUL (H)', fdr: 2 }, { opp: 'AVL (A)', fdr: 3 }, { opp: 'EVE (H)', fdr: 2 }, { opp: 'MUN (H)', fdr: 3 }, { opp: 'SUN (H)', fdr: 2 }] },
+      { club: 'MCI', name: 'Man City', fixtures: [{ opp: 'HUL (H)', fdr: 2 }, { opp: 'EVE (A)', fdr: 3 }, { opp: 'NEW (A)', fdr: 3 }, { opp: 'SUN (H)', fdr: 2 }, { opp: 'TOT (A)', fdr: 3 }] },
+      { club: 'NFO', name: 'Nottm Forest', fixtures: [{ opp: 'EVE (H)', fdr: 2 }, { opp: 'MUN (A)', fdr: 3 }, { opp: 'CHE (A)', fdr: 3 }, { opp: 'IPS (H)', fdr: 2 }, { opp: 'BRE (H)', fdr: 3 }] },
+      { club: 'LIV', name: 'Liverpool', fixtures: [{ opp: 'TOT (H)', fdr: 3 }, { opp: 'HUL (A)', fdr: 2 }, { opp: 'BOU (H)', fdr: 3 }, { opp: 'FUL (A)', fdr: 3 }, { opp: 'BRE (H)', fdr: 3 }] },
+      { club: 'CRY', name: 'Crystal Palace', fixtures: [{ opp: 'SUN (A)', fdr: 2 }, { opp: 'NEW (H)', fdr: 3 }, { opp: 'BOU (H)', fdr: 3 }, { opp: 'BHA (A)', fdr: 3 }, { opp: 'WOL (H)', fdr: 2 }] }
+    ];
+
+    let LIVE_TICKER_DATA = DEFAULT_TICKER_DATA;
+
     const DEFAULT_GW_HISTORY = [68, 54, 71, 49, 63, 79, 58, 62, 51, 66, 74, 59, 64, 55, 62];
 
     const PRIORITY_TRANSFERS_BY_MOVES = {
       1: [
         { id: 't1_mateta', label: 'N. Jackson → Mateta (CRY)', outs: ['jackson'], ins: ['mateta'], reason: 'Upgrades cold Jackson (4 blanks) to Palace pen-taker Mateta (+£0.8m banked).' },
-        { id: 't1_isak', label: 'N. Jackson → Isak (LIV)', outs: ['jackson'], ins: ['isak'], reason: 'Uses your £2.6m bank directly to pair Haaland with Liverpool pen-taker Isak.' },
-        { id: 't1_mgw', label: 'Rogers → Gibbs-White (NFO)', outs: ['rogers'], ins: ['mgw'], reason: 'Targets Forest talisman vs EVE (H) before Rogers plays AVL (H).' },
-        { id: 't1_semenyo', label: 'Tavernier → Semenyo (MCI)', outs: ['tavernier'], ins: ['semenyo'], reason: 'Doubles up on Man City attack hosting Hull City (H).' },
-        { id: 't1_delap', label: 'N. Jackson → Delap (NFO)', outs: ['jackson'], ins: ['delap'], reason: 'Frees £1.3m while attacking Everton (H) in GW16.' }
+        { id: 't1_isak', label: 'N. Jackson → Isak (LIV)', outs: ['jackson'], ins: ['isak'], reason: 'Uses your bank directly to pair Haaland with Liverpool pen-taker Isak.' },
+        { id: 't1_mgw', label: 'Rogers → Gibbs-White (NFO)', outs: ['rogers'], ins: ['mgw'], reason: 'Targets Forest talisman vs next fixture.' },
+        { id: 't1_semenyo', label: 'Tavernier → Semenyo (MCI)', outs: ['tavernier'], ins: ['semenyo'], reason: 'Doubles up on Man City attack.' },
+        { id: 't1_delap', label: 'N. Jackson → Delap (NFO)', outs: ['jackson'], ins: ['delap'], reason: 'Frees funds while adding a physical #9.' }
       ],
       2: [
-        { id: 't2_isak_mgw', label: 'Jackson + Rogers → Isak + Gibbs-White', outs: ['jackson', 'rogers'], ins: ['isak', 'mgw'], reason: 'Explosive GW16 ceiling attacking Spurs (H) and Everton (H).' },
+        { id: 't2_isak_mgw', label: 'Jackson + Rogers → Isak + Gibbs-White', outs: ['jackson', 'rogers'], ins: ['isak', 'mgw'], reason: 'Explosive ceiling upgrading both mid & forward.' },
         { id: 't2_mateta_kudus', label: 'Jackson + Tavernier → Mateta + Kudus', outs: ['jackson', 'tavernier'], ins: ['mateta', 'kudus'], reason: 'Balanced value upgrade maintaining cash flexibility.' },
         { id: 't2_isak_hill', label: 'Jackson + Davis → Isak + J. Hill', outs: ['jackson', 'davis'], ins: ['isak', 'hill'], reason: 'Upgrades both your striker and 3rd bench defender simultaneously.' }
       ],
       3: [
-        { id: 't3_core', label: 'Jackson + Rogers + Davis → Isak + MGW + J. Hill', outs: ['jackson', 'rogers', 'davis'], ins: ['isak', 'mgw', 'hill'], reason: 'Full GW16 overhaul into top 5-GW fixture targets.' },
+        { id: 't3_core', label: 'Jackson + Rogers + Davis → Isak + MGW + J. Hill', outs: ['jackson', 'rogers', 'davis'], ins: ['isak', 'mgw', 'hill'], reason: 'Full overhaul into top 5-GW fixture targets.' },
         { id: 't3_value', label: 'Jackson + Tavernier + Van Hecke → Mateta + Kudus + Petrović', outs: ['jackson', 'tavernier', 'vanhecke'], ins: ['mateta', 'kudus', 'petrovic'], reason: 'Spreads funds evenly across every line.' }
       ],
       4: [
-        { id: 't4_wc_lite', label: 'Jackson + Rogers + Tavernier + Davis → Isak + MGW + Kudus + J. Hill', outs: ['jackson', 'rogers', 'tavernier', 'davis'], ins: ['isak', 'mgw', 'kudus', 'hill'], reason: 'Mini-wildcard move hitting maximum xPts upside over GW16–GW20.' }
+        { id: 't4_wc_lite', label: 'Jackson + Rogers + Tavernier + Davis → Isak + MGW + Kudus + J. Hill', outs: ['jackson', 'rogers', 'tavernier', 'davis'], ins: ['isak', 'mgw', 'kudus', 'hill'], reason: 'Mini-wildcard move hitting maximum xPts upside over next 5 GWs.' }
       ]
     };
 
@@ -493,6 +504,7 @@
     // 2. APPLICATION STATE
     // =========================================================================
     const DEFAULT_STATE = {
+      activeGw: 16,
       horizon: 'gw11',
       formation: '3-5-2',
       startingIds: ['verbruggen', 'muharemovic', 'decuyper', 'silva', 'mbeumo', 'tavernier', 'wirtz', 'barnes', 'rogers', 'haaland', 'calvertlewin'],
@@ -715,7 +727,7 @@
 
     function resetToDefaultSquad() {
       state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      showToast('Reset to TeteUler GW16 default squad');
+      showToast('Reset to default squad snapshot');
       refreshAll();
     }
 
@@ -741,7 +753,7 @@
       const isVc = state.viceCaptainId === player.id;
       const isSubSelected = state.subPendingPlayerId === player.id;
       const xpts = getPlayerXpts(player);
-      const nextFix = player.fixtures[0];
+      const nextFix = player.fixtures[0] || { opp: 'TBD', fdr: 3 };
       const nameBlockCls = player.minutesTier === 'green'
         ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
         : 'bg-amber-400/20 text-amber-200 border-amber-400/40';
@@ -805,14 +817,20 @@
         return sum + (p.id === state.captainId ? val * 2 : val);
       }, 0);
       const cap = getPlayerById(state.captainId);
-      const squadVal = getOwnedIds().map(getPlayerById).reduce((s, p) => s + p.price, 0);
+      const squadVal = getOwnedIds().map(getPlayerById).filter(Boolean).reduce((s, p) => s + p.price, 0);
 
       document.getElementById('kpi-xi-xpts').textContent = totalXi.toFixed(1);
-      document.getElementById('kpi-horizon-tag').textContent = state.horizon === 'gw11' ? 'GW16' : 'Avg/GW (5 GW)';
+      document.getElementById('kpi-horizon-tag').textContent = state.horizon === 'gw11' ? `GW${state.activeGw}` : 'Avg/GW (5 GW)';
+      const gwBadge = document.getElementById('hdr-gw-badge');
+      if (gwBadge) gwBadge.textContent = `ID #4249686 • GW${state.activeGw}`;
+      const tickerBadge = document.getElementById('ticker-gw-badge');
+      if (tickerBadge) tickerBadge.textContent = `GW${state.activeGw}–GW${state.activeGw + 4}`;
+
       if (cap) {
+        const nextFix = cap.fixtures[0] || { opp: 'TBD', fdr: 3 };
         document.getElementById('kpi-cap-ev').textContent = (getPlayerXpts(cap) * 2).toFixed(1);
         document.getElementById('kpi-cap-name').textContent = cap.name;
-        document.getElementById('kpi-cap-fixture').textContent = `vs ${cap.fixtures[0].opp} • FDR ${cap.fixtures[0].fdr}`;
+        document.getElementById('kpi-cap-fixture').textContent = `vs ${nextFix.opp} • FDR ${nextFix.fdr}`;
         document.getElementById('kpi-tc-ev').textContent = (cap.gw11Xpts * 3).toFixed(1);
       }
 
@@ -820,13 +838,13 @@
       document.getElementById('hdr-value').textContent = `£${squadVal.toFixed(1)}m`;
 
       const counts = {};
-      getOwnedIds().map(getPlayerById).forEach(p => { counts[p.club] = (counts[p.club] || 0) + 1; });
+      getOwnedIds().map(getPlayerById).filter(Boolean).forEach(p => { counts[p.club] = (counts[p.club] || 0) + 1; });
       const topClubs = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c, n]) => `${c} ${n}/3`).join(' • ');
       document.getElementById('hdr-quota-summary').textContent = topClubs;
     }
 
     // =========================================================================
-    // 6. TRANSFERS & OPTIONAL -4 HIT ENGINE (WITH ROLL / 0 FT)
+    // 6. TRANSFERS & OPTIONAL -4 HIT ENGINE
     // =========================================================================
     function setTransferTab(tab) {
       state.transferTab = tab;
@@ -893,24 +911,23 @@
       const summaryEl = document.getElementById('active-transfer-summary');
       const listEl = document.getElementById('priority-transfers-list');
 
-      if (horizonLabel) horizonLabel.textContent = state.horizon === 'gw11' ? 'GW16' : 'Next 5 GW (Avg/GW)';
+      if (horizonLabel) horizonLabel.textContent = state.horizon === 'gw11' ? `GW${state.activeGw}` : 'Next 5 GW (Avg/GW)';
 
       if (state.transferTab === '0FT' && !state.includeHit4) {
         if (moveBadge) moveBadge.textContent = '0 Transfers • Rolling 1 FT';
-        if (listHeading) listHeading.textContent = 'Roll Free Transfer Plan (Hold for 2 FT Next Week)';
+        if (listHeading) listHeading.textContent = 'Roll Free Transfer Plan';
         if (rawGainEl) rawGainEl.textContent = '+0.0';
         if (hitCostEl) { hitCostEl.textContent = '0 pts'; hitCostEl.className = 'text-base font-black text-slate-200 mt-0.5'; }
         if (netGainEl) netGainEl.textContent = '+0.0';
         if (bankAfterEl) bankAfterEl.textContent = `Post-Move Bank: £${state.baseBank.toFixed(1)}m`;
-        if (paybackEl) paybackEl.textContent = 'EV Perk: 2 Free Transfers in GW17';
-        if (summaryEl) summaryEl.textContent = 'Roll 1 FT → Carry 2 Free Transfers into GW17 (0 Hit)';
+        if (paybackEl) paybackEl.textContent = `EV Perk: 2 Free Transfers in GW${state.activeGw + 1}`;
+        if (summaryEl) summaryEl.textContent = `Roll 1 FT → Carry 2 Free Transfers into GW${state.activeGw + 1}`;
+        const rollTitle = document.getElementById('roll-banner-title');
+        const rollText = document.getElementById('roll-banner-text');
+        if (rollTitle) rollTitle.textContent = `Rolling Free Transfer (0 Moves in GW${state.activeGw})`;
+        if (rollText) rollText.innerHTML = `Holding your free transfer lets you attack upcoming GW${state.activeGw + 1} fixture swings with <strong class="text-[#00FF87]">2 FT</strong> next week without taking a -4 hit.`;
         if (listEl) {
-          listEl.innerHTML = `
-            <div class="p-4 rounded-xl bg-[#0B0E14] border border-[#04F5FF]/30 text-xs text-slate-300 text-center space-y-1.5">
-              <div class="font-extrabold text-[#04F5FF]">Holding Your Transfer This Week</div>
-              <p class="text-[11px] text-slate-400">Toggle <strong>1 FT</strong>, <strong>2 FT</strong>, or <strong>-4 Hit</strong> above to preview active move combinations.</p>
-            </div>
-          `;
+          listEl.innerHTML = `<div class="p-4 rounded-xl bg-[#0B0E14] border border-[#04F5FF]/30 text-xs text-slate-300 text-center space-y-1.5"><div class="font-extrabold text-[#04F5FF]">Holding Your Transfer This Week</div><p class="text-[11px] text-slate-400">Toggle <strong>1 FT</strong>, <strong>2 FT</strong>, or <strong>-4 Hit</strong> above to preview active moves.</p></div>`;
         }
         return;
       }
@@ -1007,13 +1024,12 @@
       const container = document.getElementById('gems-list-container');
       if (!container) return;
       const maxPrice = parseFloat(document.getElementById('gem-max-price').value || '99');
-      const gemPool = PLAYERS_DB.filter(p => p.tsb < 8.0 && p.price <= maxPrice && p.status !== 'red' && !DEFAULT_STATE.startingIds.includes(p.id) && !DEFAULT_STATE.benchIds.includes(p.id));
+      const gemPool = PLAYERS_DB.filter(p => p.tsb < 8.0 && p.price <= maxPrice && p.status !== 'red' && !getOwnedIds().includes(p.id));
       const filtered = state.gemPosFilter === 'TOP'
         ? gemPool.sort((a, b) => getPlayerXpts(b) - getPlayerXpts(a)).slice(0, 5)
         : gemPool.filter(p => p.pos === state.gemPosFilter).sort((a, b) => getPlayerXpts(b) - getPlayerXpts(a)).slice(0, 5);
 
       container.innerHTML = filtered.map((g, idx) => {
-        const alreadyOwned = getOwnedIds().includes(g.id);
         const xpts = getPlayerXpts(g);
         return `
           <div class="p-3.5 rounded-xl bg-[#0B0E14] border border-[#1E2638] hover:border-[#00FF87]/50 transition flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -1032,22 +1048,13 @@
             </div>
             <div class="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-3 shrink-0">
               <div class="text-right">
-                <div class="text-[10px] text-slate-400 uppercase font-bold">${state.horizon === 'gw11' ? 'GW16 xPts' : 'Avg/GW'}</div>
+                <div class="text-[10px] text-slate-400 uppercase font-bold">${state.horizon === 'gw11' ? `GW${state.activeGw} xPts` : 'Avg/GW'}</div>
                 <div class="text-lg font-black text-[#00FF87]">${xpts.toFixed(1)}</div>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="openEvidenceModal('${g.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#131823] hover:bg-slate-800 border border-[#1E2638] text-xs font-bold text-slate-200">
-                  Evidence
-                </button>
-                <button onclick="openCompareModal('${g.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#04F5FF]/15 hover:bg-[#04F5FF]/25 border border-[#04F5FF]/30 text-xs font-bold text-[#04F5FF]">
-                  Compare
-                </button>
-                <button ${alreadyOwned ? 'disabled' : `onclick="swapGemIntoSquad('${g.id}')"`}
-                        class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
-                          alreadyOwned ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-[#00FF87] hover:bg-emerald-400 text-slate-950'
-                        }">
-                  ${alreadyOwned ? 'In Squad' : '+ Swap In'}
-                </button>
+                <button onclick="openEvidenceModal('${g.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#131823] hover:bg-slate-800 border border-[#1E2638] text-xs font-bold text-slate-200">Evidence</button>
+                <button onclick="openCompareModal('${g.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#04F5FF]/15 hover:bg-[#04F5FF]/25 border border-[#04F5FF]/30 text-xs font-bold text-[#04F5FF]">Compare</button>
+                <button onclick="swapGemIntoSquad('${g.id}')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-[#00FF87] hover:bg-emerald-400 text-slate-950">+ Swap In</button>
               </div>
             </div>
           </div>
@@ -1070,30 +1077,21 @@
     function renderFixtureTicker() {
       const strip = document.getElementById('fixture-ticker-strip');
       if (!strip) return;
-      const tickerData = [
-        { club: 'BOU', name: 'Bournemouth', fixtures: [{ opp: 'COV (H)', fdr: 2 }, { opp: 'TOT (A)', fdr: 4 }, { opp: 'CRY (A)', fdr: 2 }, { opp: 'FUL (H)', fdr: 2 }, { opp: 'IPS (H)', fdr: 2 }] },
-        { club: 'BHA', name: 'Brighton', fixtures: [{ opp: 'IPS (H)', fdr: 2 }, { opp: 'FUL (A)', fdr: 3 }, { opp: 'COV (H)', fdr: 2 }, { opp: 'SUN (A)', fdr: 3 }, { opp: 'CRY (H)', fdr: 2 }] },
-        { club: 'CHE', name: 'Chelsea', fixtures: [{ opp: 'AVL (H)', fdr: 3 }, { opp: 'COV (A)', fdr: 2 }, { opp: 'NFO (H)', fdr: 2 }, { opp: 'BRE (A)', fdr: 3 }, { opp: 'HUL (H)', fdr: 2 }] },
-        { club: 'LEE', name: 'Leeds Utd', fixtures: [{ opp: 'FUL (H)', fdr: 2 }, { opp: 'AVL (A)', fdr: 3 }, { opp: 'EVE (H)', fdr: 2 }, { opp: 'MUN (H)', fdr: 3 }, { opp: 'SUN (H)', fdr: 2 }] },
-        { club: 'MCI', name: 'Man City', fixtures: [{ opp: 'HUL (H)', fdr: 2 }, { opp: 'EVE (A)', fdr: 3 }, { opp: 'NEW (A)', fdr: 3 }, { opp: 'SUN (H)', fdr: 2 }, { opp: 'TOT (A)', fdr: 3 }] },
-        { club: 'NFO', name: 'Nottm Forest', fixtures: [{ opp: 'EVE (H)', fdr: 2 }, { opp: 'MUN (A)', fdr: 3 }, { opp: 'CHE (A)', fdr: 3 }, { opp: 'IPS (H)', fdr: 2 }, { opp: 'BRE (H)', fdr: 3 }] },
-        { club: 'LIV', name: 'Liverpool', fixtures: [{ opp: 'TOT (H)', fdr: 3 }, { opp: 'HUL (A)', fdr: 2 }, { opp: 'BOU (H)', fdr: 3 }, { opp: 'FUL (A)', fdr: 3 }, { opp: 'BRE (H)', fdr: 3 }] },
-        { club: 'CRY', name: 'Crystal Palace', fixtures: [{ opp: 'SUN (A)', fdr: 2 }, { opp: 'NEW (H)', fdr: 3 }, { opp: 'BOU (H)', fdr: 3 }, { opp: 'BHA (A)', fdr: 3 }, { opp: 'WOL (H)', fdr: 2 }] }
-      ].map(t => ({
+      const tickerData = LIVE_TICKER_DATA.map(t => ({
         ...t,
-        avgFdr: Number((t.fixtures.reduce((s, f) => s + f.fdr, 0) / t.fixtures.length).toFixed(2)),
+        avgFdr: Number((t.fixtures.reduce((s, f) => s + f.fdr, 0) / Math.max(1, t.fixtures.length)).toFixed(2)),
         homeCount: t.fixtures.filter(f => f.opp.includes('(H)')).length
       }));
       tickerData.sort((a, b) => state.tickerSort === 'home' ? b.homeCount - a.homeCount || a.avgFdr - b.avgFdr : a.avgFdr - b.avgFdr);
 
-      strip.innerHTML = tickerData.map(t => `
+      strip.innerHTML = tickerData.slice(0, 8).map(t => `
         <div class="p-2.5 rounded-xl bg-[#0B0E14] border border-[#1E2638] space-y-2">
           <div class="flex items-center justify-between text-xs">
             <span class="font-extrabold text-white">${t.club} <span class="text-slate-400 font-medium text-[11px]">${t.name}</span></span>
             <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold text-[10px]">Avg ${t.avgFdr}</span>
           </div>
           <div class="grid grid-cols-5 gap-1">
-            ${t.fixtures.map(f => `<span class="py-1 rounded border text-center text-[9px] font-bold ${getFdrBadgeClass(f.fdr)}">${f.opp}</span>`).join('')}
+            ${t.fixtures.slice(0, 5).map(f => `<span class="py-1 rounded border text-center text-[9px] font-bold ${getFdrBadgeClass(f.fdr)}">${f.opp}</span>`).join('')}
           </div>
         </div>
       `).join('');
@@ -1102,16 +1100,12 @@
     function renderCaptaincyMatrix() {
       const grid = document.getElementById('captaincy-matrix-grid');
       if (!grid) return;
-      const top3Ids = ['haaland', 'wirtz', 'decuyper'];
-      const eoMap = { haaland: '164%', wirtz: '48%', decuyper: '62%' };
-      const ceilingMap = { haaland: '21.0', wirtz: '14.5', decuyper: '13.2' };
-      const floorMap = { haaland: '6.2', wirtz: '4.4', decuyper: '3.8' };
+      const sortedStart = state.startingIds.map(getPlayerById).filter(Boolean).sort((a, b) => getPlayerXpts(b) - getPlayerXpts(a)).slice(0, 3);
 
-      grid.innerHTML = top3Ids.map((id, idx) => {
-        const p = getPlayerById(id);
-        if (!p) return '';
+      grid.innerHTML = sortedStart.map((p, idx) => {
         const xpts = getPlayerXpts(p);
         const isCurrentCap = state.captainId === p.id;
+        const nextFix = p.fixtures[0] || { opp: 'TBD', fdr: 3 };
         return `
           <div class="p-3.5 rounded-xl bg-[#0B0E14] border ${isCurrentCap ? 'border-[#00FF87]' : 'border-[#1E2638]'} space-y-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -1119,7 +1113,7 @@
                 ${renderClubJerseySvg(p, 'w-9 h-9 shrink-0')}
                 <div>
                   <div class="font-extrabold text-white text-sm">${idx + 1}. ${p.name} <span class="text-[11px] text-slate-400">(${p.club})</span></div>
-                  <div class="text-[11px] text-slate-400">Next: <strong class="text-slate-200">${p.fixtures[0].opp}</strong> • EO Risk: <strong class="text-[#FFB800]">${eoMap[id]}</strong></div>
+                  <div class="text-[11px] text-slate-400">Next: <strong class="text-slate-200">${nextFix.opp}</strong> • FDR <strong class="text-[#FFB800]">${nextFix.fdr}</strong></div>
                 </div>
               </div>
               <button onclick="setCaptain('${p.id}', event)" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${
@@ -1129,7 +1123,7 @@
             <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
               <div class="p-1.5 rounded-lg bg-[#131823] border border-[#1E2638]"><div class="text-[9px] text-slate-400">2× Cap EV</div><div class="font-black text-[#00FF87]">${(xpts * 2).toFixed(1)}</div></div>
               <div class="p-1.5 rounded-lg bg-[#131823] border border-[#1E2638]"><div class="text-[9px] text-slate-400">3× TC EV</div><div class="font-black text-[#FFB800]">${(p.gw11Xpts * 3).toFixed(1)}</div></div>
-              <div class="p-1.5 rounded-lg bg-[#131823] border border-[#1E2638]"><div class="text-[9px] text-slate-400">Floor / Ceil</div><div class="font-bold text-slate-200 text-[10px]">${floorMap[id]} / ${ceilingMap[id]}</div></div>
+              <div class="p-1.5 rounded-lg bg-[#131823] border border-[#1E2638]"><div class="text-[9px] text-slate-400">TSB%</div><div class="font-bold text-slate-200 text-[10px]">${p.tsb.toFixed(1)}%</div></div>
             </div>
           </div>
         `;
@@ -1152,7 +1146,7 @@
           <button onclick="closeEvidenceModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
         </div>
         <div class="grid grid-cols-3 gap-2 text-center text-xs">
-          <div class="p-2 rounded-xl bg-[#0B0E14] border border-[#1E2638]"><div class="text-[10px] text-slate-400">GW16 xPts</div><div class="font-black text-[#00FF87] text-base">${p.gw11Xpts.toFixed(1)}</div></div>
+          <div class="p-2 rounded-xl bg-[#0B0E14] border border-[#1E2638]"><div class="text-[10px] text-slate-400">GW${state.activeGw} xPts</div><div class="font-black text-[#00FF87] text-base">${p.gw11Xpts.toFixed(1)}</div></div>
           <div class="p-2 rounded-xl bg-[#0B0E14] border border-[#1E2638]"><div class="text-[10px] text-slate-400">5-GW Avg/GW</div><div class="font-black text-[#04F5FF] text-base">${(p.fiveGwXpts / 5).toFixed(1)}</div></div>
           <div class="p-2 rounded-xl bg-[#0B0E14] border border-[#1E2638]"><div class="text-[10px] text-slate-400">xMins</div><div class="font-black text-white text-base">${p.xMins}m</div></div>
         </div>
@@ -1204,7 +1198,7 @@
       if (!pA || !pB || !grid) return;
 
       const rows = [
-        { label: 'GW16 xPts', a: pA.gw11Xpts, b: pB.gw11Xpts, fmt: v => v.toFixed(1) },
+        { label: `GW${state.activeGw} xPts`, a: pA.gw11Xpts, b: pB.gw11Xpts, fmt: v => v.toFixed(1) },
         { label: '5-GW Avg/GW', a: pA.fiveGwXpts / 5, b: pB.fiveGwXpts / 5, fmt: v => v.toFixed(1) },
         { label: 'Price (£m)', a: pA.price, b: pB.price, fmt: v => `£${v.toFixed(1)}m`, lowerBetter: true },
         { label: 'Form', a: pA.form, b: pB.form, fmt: v => v.toFixed(1) },
@@ -1288,7 +1282,7 @@
     }
 
     // =========================================================================
-    // 9. GITHUB ACTIONS AUTO-SYNC (READS fpl_bootstrap.json & teteuler_entry.json)
+    // 9. GITHUB ACTIONS FULL AUTO-SYNC (BOOTSTRAP + FIXTURES + ENTRY + PICKS)
     // =========================================================================
     async function syncLiveFromGitHub() {
       const badge = document.getElementById('live-sync-badge');
@@ -1297,17 +1291,37 @@
         : 'https://fwisangr.github.io/fpl-update-hub/';
 
       try {
-        const [bootRes, entryRes, stampRes] = await Promise.allSettled([
+        const [bootRes, fixRes, entryRes, picksRes, stampRes] = await Promise.allSettled([
           fetch(`${baseUrl}fpl_bootstrap.json?t=${Date.now()}`),
+          fetch(`${baseUrl}fpl_fixtures.json?t=${Date.now()}`),
           fetch(`${baseUrl}teteuler_entry.json?t=${Date.now()}`),
+          fetch(`${baseUrl}teteuler_picks.json?t=${Date.now()}`),
           fetch(`${baseUrl}last_updated.txt?t=${Date.now()}`)
         ]);
 
+        let boot = null;
+        let teamsById = {};
+        let elementsById = {};
         let updatedCount = 0;
 
         if (bootRes.status === 'fulfilled' && bootRes.value.ok) {
-          const boot = await bootRes.value.json();
+          boot = await bootRes.value.json();
+          if (Array.isArray(boot.teams)) {
+            boot.teams.forEach(t => { teamsById[t.id] = t; });
+          }
+          if (Array.isArray(boot.events)) {
+            const cur = boot.events.find(e => e.is_current) || boot.events.find(e => e.is_next);
+            if (cur) state.activeGw = cur.id;
+          }
+
+          // Ensure initial GW badge updates immediately once bootstrap loads
+          const gwBadgeLive = document.getElementById('hdr-gw-badge');
+          if (gwBadgeLive) gwBadgeLive.textContent = `ID #4249686 • GW${state.activeGw}`;
+          const tickerBadgeLive = document.getElementById('ticker-gw-badge');
+          if (tickerBadgeLive) tickerBadgeLive.textContent = `GW${state.activeGw}–GW${state.activeGw + 4}`;
+
           if (Array.isArray(boot.elements)) {
+            boot.elements.forEach(el => { elementsById[el.id] = el; });
             PLAYERS_DB.forEach(p => {
               const lastName = p.fullName.split(' ').slice(-1)[0].toLowerCase();
               const match = boot.elements.find(el =>
@@ -1315,6 +1329,9 @@
                 (el.second_name && el.second_name.toLowerCase() === lastName)
               );
               if (match) {
+                p.fplId = match.id;
+                p.teamId = match.team;
+                if (teamsById[match.team]) p.club = teamsById[match.team].short_name;
                 p.price = Number((match.now_cost / 10).toFixed(1));
                 p.tsb = parseFloat(match.selected_by_percent) || p.tsb;
                 p.form = parseFloat(match.form) || p.form;
@@ -1325,10 +1342,112 @@
           }
         }
 
+        // LIVE UPCOMING 5-GW FIXTURES & OPPONENTS PER TEAM
+        if (fixRes.status === 'fulfilled' && fixRes.value.ok && Object.keys(teamsById).length > 0) {
+          const allFixtures = await fixRes.value.json();
+          if (Array.isArray(allFixtures)) {
+            const upcoming = allFixtures.filter(f => !f.finished && f.event && f.event >= state.activeGw);
+            const teamFixturesMap = {};
+            Object.keys(teamsById).forEach(tid => {
+              const idNum = Number(tid);
+              const list = upcoming
+                .filter(f => f.team_h === idNum || f.team_a === idNum)
+                .sort((a, b) => a.event - b.event)
+                .slice(0, 5)
+                .map(f => {
+                  const isHome = f.team_h === idNum;
+                  const oppTeam = teamsById[isHome ? f.team_a : f.team_h];
+                  const fdr = isHome ? f.team_h_difficulty : f.team_a_difficulty;
+                  return {
+                    opp: `${oppTeam ? oppTeam.short_name : 'TBD'} (${isHome ? 'H' : 'A'})`,
+                    fdr: fdr || 3
+                  };
+                });
+              if (list.length > 0) teamFixturesMap[teamsById[idNum].short_name] = list;
+            });
+
+            // Apply live fixtures to every player
+            PLAYERS_DB.forEach(p => {
+              if (teamFixturesMap[p.club] && teamFixturesMap[p.club].length > 0) {
+                p.fixtures = teamFixturesMap[p.club];
+              }
+            });
+
+            // Rebuild live Fixture Ticker strip
+            LIVE_TICKER_DATA = Object.values(teamsById)
+              .filter(t => teamFixturesMap[t.short_name])
+              .map(t => ({
+                club: t.short_name,
+                name: t.name,
+                fixtures: teamFixturesMap[t.short_name]
+              }));
+          }
+        }
+
+        // LIVE BANK BALANCE
         if (entryRes.status === 'fulfilled' && entryRes.value.ok) {
           const entry = await entryRes.value.json();
           if (typeof entry.last_deadline_bank === 'number') {
             state.baseBank = Number((entry.last_deadline_bank / 10).toFixed(1));
+          }
+        }
+
+        // LIVE 15-MAN SQUAD PICKS, BENCH ORDER & CAPTAIN
+        let squadSynced = false;
+        if (picksRes.status === 'fulfilled' && picksRes.value.ok && Object.keys(elementsById).length > 0) {
+          const picksData = await picksRes.value.json();
+          if (Array.isArray(picksData.picks) && picksData.picks.length === 15) {
+            const posMap = { 1: 'GK', 2: 'DEF', 3: 'MID', 4: 'FWD' };
+            const mappedStart = [];
+            const mappedBench = [];
+            let capId = state.captainId;
+            let vcId = state.viceCaptainId;
+
+            picksData.picks.sort((a, b) => a.position - b.position).forEach(pk => {
+              const el = elementsById[pk.element];
+              if (!el) return;
+              let existing = PLAYERS_DB.find(p => p.fplId === el.id || (p.name.toLowerCase() === (el.web_name || '').toLowerCase()));
+              if (!existing) {
+                const clubShort = teamsById[el.team] ? teamsById[el.team].short_name : 'PL';
+                existing = {
+                  id: `fpl_${el.id}`,
+                  fplId: el.id,
+                  name: el.web_name,
+                  fullName: `${el.first_name} ${el.second_name}`,
+                  club: clubShort,
+                  pos: posMap[el.element_type] || 'MID',
+                  num: el.squad_number || 0,
+                  price: Number((el.now_cost / 10).toFixed(1)),
+                  tsb: parseFloat(el.selected_by_percent) || 1.0,
+                  minutesTier: el.chance_of_playing_next_round === 100 || el.chance_of_playing_next_round === null ? 'green' : 'yellow',
+                  xMins: el.minutes > 0 ? 85 : 60,
+                  status: el.status === 'i' || el.status === 's' ? 'red' : 'fit',
+                  gw11Xpts: Number(Math.max(2.0, parseFloat(el.ep_next) || parseFloat(el.form) || 4.0).toFixed(1)),
+                  fiveGwXpts: Number((Math.max(2.0, parseFloat(el.ep_next) || parseFloat(el.form) || 4.0) * 5).toFixed(1)),
+                  form: parseFloat(el.form) || 0,
+                  ppm: el.now_cost > 0 ? Number(((parseFloat(el.form) || 0) / (el.now_cost / 10)).toFixed(2)) : 0,
+                  xgi90: Number(el.expected_goal_involvements_per_90 || 0),
+                  defcon90: 0,
+                  fixtures: [{ opp: 'TBD', fdr: 3 }],
+                  evidence: 'Auto-synced directly from your live FPL squad picks.'
+                };
+                PLAYERS_DB.push(existing);
+              }
+              if (pk.position <= 11) mappedStart.push(existing.id);
+              else mappedBench.push(existing.id);
+              if (pk.is_captain) capId = existing.id;
+              if (pk.is_vice_captain) vcId = existing.id;
+            });
+
+            if (mappedStart.length === 11 && mappedBench.length === 4) {
+              state.startingIds = mappedStart;
+              state.benchIds = mappedBench;
+              state.captainId = capId;
+              state.viceCaptainId = vcId;
+              const sObjs = mappedStart.map(getPlayerById).filter(Boolean);
+              state.formation = `${sObjs.filter(p => p.pos === 'DEF').length}-${sObjs.filter(p => p.pos === 'MID').length}-${sObjs.filter(p => p.pos === 'FWD').length}`;
+              squadSynced = true;
+            }
           }
         }
 
@@ -1338,8 +1457,8 @@
         }
 
         if (badge) {
-          if (updatedCount > 0) {
-            badge.textContent = `● Live Sync (${updatedCount} updated${stampText ? ' • ' + stampText.slice(0, 16) : ''})`;
+          if (updatedCount > 0 || squadSynced) {
+            badge.textContent = `● Live Sync (GW${state.activeGw}${squadSynced ? ' • Squad & Fixtures' : ''}${stampText ? ' • ' + stampText.slice(0, 16) : ''})`;
             badge.className = 'ml-1 px-1.5 py-0.5 rounded bg-[#00FF87]/15 text-[#00FF87] border border-[#00FF87]/30 text-[9px] font-bold';
           } else {
             badge.textContent = '● Static Snapshot (run GitHub Action to sync)';
